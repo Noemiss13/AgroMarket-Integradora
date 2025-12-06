@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sobre Nosotros - AgroMarket</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/sobre_nosotros.css') }}?v=12">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- ICONOS -->
+  <link rel="stylesheet" 
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+
+  <!-- HEADER NUEVO, MÁS DELGADO Y CRISTALINO -->
+  <header class="header-glass">
+    <h1>AgroMarket</h1>
+    <p>Conoce al equipo de desarrollo</p>
+    <a href="{{ url_for('general.home') }}" class="btn-back">Volver a Información</a>
+  </header>
+
+  <!-- EQUIPO -->
+  <main>
+    <h2 class="team-title">Equipo de Programadores</h2>
+
+    <section class="team-grid">
+
+      <!-- NOEMI -->
+      <div class="team-card">
+        <div class="profile-circle">
+          <i class="fa-solid fa-user"></i>
+        </div>
+        <h3>Noemisabel Zavala Ovando</h3>
+        <p class="role">Full Stack Developer & QA</p>
+        <p><strong>Lenguajes:</strong> Python, JavaScript, PHP</p>
+        <p><strong>Experiencia:</strong> Sistemas web y e-commerce</p>
+        <p><strong>Educación:</strong> TSU en Desarrollo de Software</p>
+        <p><strong>Habilidades:</strong> Liderazgo, comunicación, trabajo en equipo</p>
+        <p class="phrase">"Innovar es la clave para crecer"</p>
+      </div>
+
+      <!-- CRISTIAN -->
+      <div class="team-card">
+        <div class="profile-circle">
+          <i class="fa-solid fa-user"></i>
+        </div>
+        <h3>Cristian López</h3>
+        <p class="role">Backend Developer & Base de Datos</p>
+        <p><strong>Lenguajes:</strong> Python, SQL, PHP</p>
+        <p><strong>Experiencia:</strong> Sistemas de gestión y BD</p>
+        <p><strong>Educación:</strong> TSU en Desarrollo de Software</p>
+        <p><strong>Habilidades:</strong> Análisis, organización</p>
+        <p class="phrase">"La precisión es la base de todo buen sistema"</p>
+      </div>
+
+      <!-- GERARDO -->
+      <div class="team-card">
+        <div class="profile-circle">
+          <i class="fa-solid fa-user"></i>
+        </div>
+        <h3>Gerardo</h3>
+        <p class="role">Frontend Developer & UX Designer</p>
+        <p><strong>Lenguajes:</strong> HTML, CSS, JavaScript, React</p>
+        <p><strong>Experiencia:</strong> </p>
+        <p><strong>Educación:</strong> TSU en Desarrollo de Software</p>
+        <p><strong>Habilidades:</strong> Creatividad, diseño</p>
+        <p class="phrase">"El diseño bien hecho habla por sí mismo"</p>
+      </div>
+
+      <!-- EVELYN -->
+      <div class="team-card">
+        <div class="profile-circle">
+          <i class="fa-solid fa-user"></i>
+        </div>
+        <h3>Evelyn Jazmín</h3>
+        <p class="role">Documentación & QA Tester</p>
+        <p><strong>Lenguajes:</strong> HTML, CSS, Python</p>
+        <p><strong>Experiencia:</strong> UI/UX y prototipado, Pruebas y documentación</p>
+        <p><strong>Educación:</strong> TSU en Desarrollo de Software</p>
+        <p><strong>Habilidades:</strong> Redacción, análisis</p>
+        <p class="phrase">"La claridad construye mejores proyectos"</p>
+      </div>
+
+      <!-- BRYAN -->
+      <div class="team-card">
+        <div class="profile-circle">
+          <i class="fa-solid fa-user"></i>
+        </div>
+        <h3>Bryan de Jesús</h3>
+        <p class="role">Soporte Técnico & Integraciones</p>
+        <p><strong>Lenguajes:</strong> PHP, JavaScript, SQL</p>
+        <p><strong>Experiencia:</strong> Integración y soporte</p>
+        <p><strong>Educación:</strong> TSU en Desarrollo de Software</p>
+        <p><strong>Habilidades:</strong> Resolución de problemas</p>
+        <p class="phrase">"Cada obstáculo es una oportunidad para aprender"</p>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2025 AgroMarket - Todos los derechos reservados</p>
+  </footer>
+
+</body>
+</html>

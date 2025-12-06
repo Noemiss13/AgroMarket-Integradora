@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ categoria if categoria else "Productos" }} - AgroMarket</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#2e8b57">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/icons/favicon.ico') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='images/icons/icon-192.png') }}">
+    <link rel="apple-touch-icon" sizes="512x512" href="{{ url_for('static', filename='images/icons/icon-512.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos_comprador.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/breadcrumbs.css') }}">
+</head>
+<body data-categoria="{{ categoria or '' }}">
+    <!-- ===== Menú superior ===== -->
+    <nav>
+        <div class="nav-left">
+            <div class="logo">
+                <h2>AgroMarket</h2>
+            </div>
+            <div class="saludo-usuario">Hola, <strong>{{ nombre }}</strong></div>
+        </div>
+        <div class="menu">
+            <a href="{{ url_for('comprador.panel_comprador') }}" class="{% if page=='inicio' %}activo{% endif %}">Inicio</a>
+            <a href="{{ url_for('comprador.ver_productos') }}" class="{% if page=='productos' %}activo{% endif %}">Productos</a>
+            <a href="{{ url_for('comprador.ver_carrito') }}" class="{% if page=='carrito' %}activo{% endif %}">Carrito</a>
+            <a href="{{ url_for('auth.perfil') }}">Mi Perfil</a>
+            <a href="{{ url_for('auth.logout') }}">Cerrar Sesión</a>
+        </div>
+    </nav>
+
+    <main class="productos-main">
+        <!-- Breadcrumbs -->
+        <div class="breadcrumbs" id="breadcrumbs-container">
+            <a href="/comprador/panel">Inicio</a>
+            <span>/</span>
+            <a href="/comprador/productos">Productos</a>
+            <span id="breadcrumb-categoria-separator" style="display: none;">/</span>
+            <span id="breadcrumb-categoria" style="display: none;"></span>
+        </div>
+
+        <!-- ===== Header de la categoría ===== -->
+        <header class="categoria-header">
+            <div class="categoria-info">
+                <h1 id="categoria-titulo">{{ categoria if categoria else "Todos los productos" }}</h1>
+                <p class="producto-count" id="producto-count">Cargando productos...</p>
+            </div>
+            <div class="categoria-controls">
+                <input type="text" placeholder="Buscar en productos..." class="search-input">
+                <button class="control-btn">Ordenar por</button>
+                <button class="control-btn">Precio</button>
+                <button class="control-btn">Ubicación</button>
+            </div>
+        </header>
+
+        <div class="productos-layout">
+            <!-- ===== Sidebar de filtros ===== -->
+            <aside class="filters-sidebar">
+                <h3>Filtros</h3>
+                
+                <div class="filter-group">
+                    <h4>Disponibilidad</h4>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active">En stock</button>
+                        <button class="filter-btn">Pre-orden</button>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <h4>Tipo</h4>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active">Orgánico</button>
+                        <button class="filter-btn">Convencional</button>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <h4>Presentación</h4>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active">Kg</button>
+                        <button class="filter-btn">Caja</button>
+                        <button class="filter-btn">Bulto</button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- ===== Grid de productos ===== -->
+            <section class="productos-section">
+                <div class="productos-grid-new">
+                    <!-- Los productos se cargarán aquí dinámicamente -->
+                </div>
+                
+                <div class="no-products" style="display: none;">
+                    <div class="no-products-content">
+                        <i class="fas fa-search"></i>
+                        <h3>No hay productos disponibles</h3>
+                        <p>No se encontraron productos en esta categoría.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ===== Scripts ===== -->
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    
+    <!-- Firebase Config -->
+    <script src="/static/js/firebase-config.js"></script>
+    
+    <script src="{{ url_for('static', filename='js/productos-comprador.js') }}"></script>
+
+
+    <!-- PWA Service Worker -->
+<script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/service-worker.js")
+      .then(reg => console.log("✅ Service Worker registrado:", reg))
+      .catch(err => console.error("❌ Error al registrar SW:", err));
+  }
+</script>
+
+<script>
+    // Detecta cuando se queda sin internet
+    window.addEventListener("offline", () => {
+        alert("⚠️ Estás sin conexión. Algunas funciones no estarán disponibles.");
+    });
+
+    // Detecta cuando vuelve la conexión
+    window.addEventListener("online", () => {
+        alert("🔄 Conexión restaurada.");
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,158 @@
+/* -------------------------------------------------------
+   PALETA
+---------------------------------------------------------*/
+:root {
+  --verde-claro: #EAEF9D;
+  --verde-limon: #C1D95C;
+  --verde-medio: #80B155;
+  --verde-oliva: #498628;
+  --verde-bosque: #336A29;
+
+  --glass-bg: rgba(255, 255, 255, 0.45);
+  --glass-border: rgba(255, 255, 255, 0.35);
+  --shadow: 0 12px 25px rgba(0, 0, 0, 0.12);
+}
+
+body {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  background: var(--verde-claro);
+}
+
+/* -------------------------------------------------------
+   HEADER CRISTALINO
+---------------------------------------------------------*/
+.header-glass {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: var(--glass-bg);
+  padding: 1.8rem;
+  border-bottom: 1px solid var(--glass-border);
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.header-glass h1 {
+  font-size: 2.2rem;
+  color: var(--verde-bosque);
+  font-weight: 800;
+}
+.header-glass p {
+  color: #4c4c4c;
+  margin-top: 4px;
+  font-size: 1.05rem;
+}
+
+.btn-back {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 0.6rem 1.2rem;
+  background: var(--verde-limon);
+  color: #333;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 700;
+  transition: .25s;
+}
+.btn-back:hover {
+  background: var(--verde-medio);
+  transform: translateY(-2px);
+}
+
+/* -------------------------------------------------------
+   TÍTULO EQUIPO
+---------------------------------------------------------*/
+.team-title {
+  margin-top: 40px;
+  text-align: center;
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--verde-bosque);
+}
+
+/* -------------------------------------------------------
+   GRID DE TARJETAS
+---------------------------------------------------------*/
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  max-width: 1100px;
+  margin: 40px auto;
+  gap: 25px;
+  padding: 0 20px;
+}
+
+/* -------------------------------------------------------
+   TARJETA CRISTAL
+---------------------------------------------------------*/
+.team-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: var(--shadow);
+  text-align: center;
+  transition: .3s;
+}
+
+.team-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .18);
+}
+
+/* FOTO / ICONO */
+.profile-circle {
+  width: 95px;
+  height: 95px;
+  background: var(--verde-limon);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto;
+  margin-bottom: 15px;
+  font-size: 2.2rem;
+  box-shadow: var(--shadow);
+}
+
+/* NOMBRE */
+.team-card h3 {
+  font-size: 1.4rem;
+  color: var(--verde-bosque);
+  margin-bottom: 5px;
+  font-weight: 700;
+}
+
+/* ROL */
+.role {
+  color: var(--verde-oliva);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/* TEXTO */
+.team-card p {
+  margin: 4px 0;
+  font-size: .95rem;
+  color: #444;
+}
+
+.phrase {
+  margin-top: 12px;
+  font-style: italic;
+  color: var(--verde-bosque);
+  font-weight: 600;
+}
+
+/* FOOTER */
+.footer {
+  margin-top: 50px;
+  padding: 20px;
+  background: var(--verde-bosque);
+  color: white;
+  text-align: center;
+  font-size: .9rem;
+}

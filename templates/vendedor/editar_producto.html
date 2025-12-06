@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Producto - AgroMarket</title>
+    <link rel="stylesheet" href="/static/css/navbar.css">
+    <link rel="stylesheet" href="/static/css/estilos_vendedor.css">
+    <link rel="stylesheet" href="/static/css/formulario_productos.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Editar Producto - AgroMarket</title>
+
+  <!-- PWA: Manifest y theme color -->
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+  <meta name="theme-color" content="#2e8b57">
+
+  <!-- Iconos -->
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='images/icons/icons-192.png') }}">
+  <link rel="apple-touch-icon" sizes="512x512" href="{{ url_for('static', filename='images/icons/icons-512.png') }}">
+
+  <!-- Fuentes -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Iconos -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos_vendedor.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/breadcrumbs.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/navigation-header.css') }}">
+</head>
+
+<body data-page="editar-producto" data-producto-id="{{ producto_id }}">
+<nav>
+    <div class="nav-left">
+        <div class="logo"><h2>AgroMarket</h2></div>
+        <div class="saludo-usuario">Hola, <strong>{{ nombre }}</strong></div>
+    </div>
+    <div class="menu">
+        <a href="/vendedor/panel">Home</a>
+        <a href="/vendedor/agregar_producto">Agregar Productos</a>
+        <a href="/vendedor/mis_productos" class="activo">Mis Productos</a>
+        <a href="/vendedor/ventas">Ventas</a>
+        <a href="/auth/perfil">Mi Perfil</a>
+        <a href="#" onclick="cerrarSesion()">Cerrar Sesión</a>
+    </div>
+</nav>
+
+<main>
+    <!-- Navigation Header -->
+    <div class="navigation-header">
+        <div></div>
+        <div class="breadcrumbs">
+            <a href="/vendedor/panel">Inicio</a>
+            <span>/</span>
+            <a href="/vendedor/mis_productos">Mis productos</a>
+            <span>/</span>
+            <span>Editar producto</span>
+        </div>
+    </div>
+    <h1>Editar Producto</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flashes">
+          {% for category, message in messages %}
+            <li class="{{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <div class="product-form-container">
+        <form id="productForm" class="form-two-columns">
+            <!-- Columna izquierda: Campos del formulario -->
+            <div class="form-left-column">
+                <div class="form-group">
+                    <label for="nombre">Nombre del producto:</label>
+                    <input type="text" id="nombre" name="nombre" placeholder="Ej: Manzanas rojas" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="descripcion">Descripción:</label>
+                    <textarea id="descripcion" name="descripcion" placeholder="Describe tu producto, origen, características especiales, etc." required></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="categoria">Categoría:</label>
+                        <select id="categoria" name="categoria" required>
+                            <option value="">--Selecciona una--</option>
+                            <option value="frutas">Frutas</option>
+                            <option value="verduras">Verduras</option>
+                            <option value="granos">Granos</option>
+                            <option value="lacteos">Lácteos</option>
+                            <option value="carnes">Carnes</option>
+                            <option value="otros">Otros</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="unidad">Unidad:</label>
+                        <select id="unidad" name="unidad" required>
+                            <option value="">--Selecciona una--</option>
+                            <option value="kg">Kilogramo (kg)</option>
+                            <option value="g">Gramo (g)</option>
+                            <option value="l">Litro (l)</option>
+                            <option value="ml">Mililitro (ml)</option>
+                            <option value="pieza">Pieza</option>
+                            <option value="caja">Caja</option>
+                            <option value="bolsa">Bolsa</option>
+                            <option value="reja">Reja</option>
+                        </select>
+                        <div id="unidad-mensaje" class="unidad-mensaje" style="display: none;">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Mínimo 5 kg</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="precio">Precio (MXN):</label>
+                        <input type="number" id="precio" name="precio" min="0" step="0.01" placeholder="25.50" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="stock">Cantidad disponible:</label>
+                        <input type="number" id="stock" name="stock" min="1" step="1" placeholder="100" required>
+                        <div id="stock-mensaje" class="stock-mensaje" style="display: none;">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Mínimo 5 unidades</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna derecha: Imágenes y botones -->
+            <div class="form-right-column">
+                <div class="form-group">
+                    <label for="imagen">Imágenes del producto:</label>
+                    <div class="image-upload-container">
+                        <input type="file" id="imagen" name="imagen" accept="image/*" multiple style="display: none;">
+                        <div class="image-upload-area" id="imageUploadArea">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Haz clic para seleccionar una o más imágenes</p>
+                            <small>Formatos: JPG, PNG, GIF (máx. 5MB cada una. Máximo 5 imágenes)</small>
+                        </div>
+                        <div class="images-preview-container" id="imagesPreviewContainer" style="display: none;">
+                            <div class="images-grid" id="imagesGrid">
+                                <!-- Las imágenes se agregarán aquí dinámicamente -->
+                            </div>
+                            <div class="images-actions">
+                                <button type="button" id="addMoreImagesBtn" class="add-more-images-btn">
+                                    <i class="fas fa-plus"></i> Subir más imágenes
+                                </button>
+                                <button type="button" id="removeAllImages" class="remove-all-btn">
+                                    <i class="fas fa-trash"></i> Eliminar todas
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-save"></i> Actualizar Producto
+                    </button>
+                    <button type="button" class="cancel-btn" onclick="cancelarEdicion()">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</main>
+<script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("{{ url_for('static', filename='js/service-worker.js') }}")
+    .then((reg) => console.log("✅ Service Worker registrado:", reg))
+    .catch((err) => console.error("❌ Error al registrar el SW:", err));
+  }
+</script>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+
+<script src="/static/js/firebase-instant.js"></script>
+<script src="{{ url_for('static', filename='js/productos-common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/productos-editar.js') }}"></script>
+</body>
+</html>

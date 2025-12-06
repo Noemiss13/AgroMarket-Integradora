@@ -1,0 +1,11 @@
+Flask==2.3.2
+Werkzeug==2.3.6
+Flask-Mail==0.9.1
+stripe
+email_validator
+firebase-admin
+itsdangerous
+requests
+pip install cryptography
+pip install firebase-admin
+pip install flask-login

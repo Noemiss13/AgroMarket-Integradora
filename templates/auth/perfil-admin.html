@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Perfil Administrador - AgroMarket</title>
+    <link rel="stylesheet" href="/static/css/estilos.css">
+</head>
+<body>
+    <h1>Bienvenido, Administrador</h1>
+    
+    <!-- Panel de administración -->
+    <div id="admin-panel">
+        <p>Aquí puedes gestionar usuarios, roles, productos y más.</p>
+        <ul>
+            <li><a href="/admin/usuarios">Gestión de Usuarios</a></li>
+            <li><a href="/admin/productos">Gestión de Productos</a></li>
+            <li><a href="/admin/reportes">Reportes</a></li>
+        </ul>
+    </div>
+
+    <script src="/static/js/firebase-config.js"></script>
+    <script>
+        // Inicializar Firebase
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                await window.inicializarFirebase();
+                const auth = firebase.auth();
+                const user = auth.currentUser || await new Promise(resolve => auth.onAuthStateChanged(resolve));
+                if (!user) {
+                    window.location.href = '/auth/login'; // Redirigir si no hay usuario
+                } else {
+                    console.log('Administrador autenticado:', user.email);
+                }
+            } catch(e) {
+                console.error('Error inicializando Firebase para admin:', e);
+            }
+        });
+    </script>
+</body>
+</html>

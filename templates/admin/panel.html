@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel del Administrador - AgroMarket</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos_admin.css') }}">
+</head>
+<body>
+    <h1>👨‍💼 Bienvenido, {{ user.nombre }}</h1>
+    <p>Correo: {{ user.email }}</p>
+    <p>Rol: Administrador</p>
+
+    <hr>
+
+    <nav>
+        <ul>
+            <li><a href="#">👥 Gestionar usuarios</a></li>
+            <li><a href="#">🌾 Revisar productos</a></li>
+            <li><a href="#">📊 Ver reportes</a></li>
+        </ul>
+    </nav>
+</body>
+</html>

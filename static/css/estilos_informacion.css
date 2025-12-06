@@ -1,0 +1,298 @@
+:root{
+  --green:#2e8b57;
+  --green-900:#16382b;
+  --ink:#0f172a;
+  --muted:#6b7280;
+  --bg:#f6f7f8;
+  --card:#ffffff;
+  --yellow:#f7b84b;
+  --shadow:0 10px 30px rgba(0,0,0,.08);
+}
+
+*{box-sizing:border-box} 
+html,body{margin:0}
+
+body{
+  font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial,sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+}
+
+/* Utils */
+.wrap{width:min(1200px,92%);margin-inline:auto}
+.btn{display:inline-block;background:var(--green);color:#fff;padding:.8rem 1.3rem;border-radius:.6rem;text-decoration:none;font-weight:600;transition:.2s}
+.btn:hover{background:#256d47;transform:translateY(-2px)}
+.btn-sm{padding:.55rem 1rem;font-size:.9rem}
+.btn-lg{padding:1rem 1.6rem;font-size:1.05rem}
+.script{font-family:"Caveat",cursive}
+.big{font-size:3rem}
+
+/* Topbar */
+.topbar{background:#0b3a28;color:#d1fae5;font-size:.85rem}
+.topbar .wrap{display:flex;justify-content:space-between;align-items:center;padding:.45rem 0}
+.topbar .right span,.topbar .right a{margin-left:1rem;color:#d1fae5;text-decoration:none}
+.topbar .right a:hover{color:#fff}
+.topbar .ask{background:#1d4d3b;padding:.3rem .6rem;border-radius:.4rem}
+
+/* Header over hero */
+.site-header{position:absolute;inset:0 0 auto 0;height:80px;z-index:10;background:transparent}
+.site-header .nav{height:80px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:.6rem;color:#fff;font-weight:700;letter-spacing:.5px}
+.menu a{color:#fff;text-decoration:none;margin:0 1rem;font-weight:500}
+.menu a:hover{opacity:.85}
+
+/* Hero */
+.hero{position:relative;min-height:78vh;display:grid;place-items:center;background-size:cover;background-position:center}
+.hero .overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.25))}
+.hero-inner{position:relative;color:#fff;padding-top:3rem}
+.badge{display:inline-block;background:#2c7f53;color:#eafff5;padding:.35rem .7rem;border-radius:.5rem;margin-bottom:.8rem;font-weight:600}
+.hero-title{margin:0 0 .6rem 0}
+.hero-title .line{display:block}
+.hero-title .script{font-size:3.2rem;line-height:1}
+.hero-title .solid{font-size:2.8rem;font-weight:700;letter-spacing:.5px}
+.hero-sub{max-width:650px;opacity:.9;margin:.6rem 0 1.2rem}
+
+/* Future / Quiénes somos */
+.future{
+  display:grid;
+  grid-template-columns: 360px 1fr 280px;
+  gap:2rem;
+  align-items:center;
+  padding:5rem 0;
+  opacity:1; /* VISIBLE */
+  transform:none; /* VISIBLE */
+}
+.pic{position:relative}
+.pic img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:100vmax;box-shadow:var(--shadow)}
+.pic .pic-small{position:absolute;left:-18px;bottom:-18px;width:120px;height:120px;border-radius:50%;border:6px solid #fff}
+.future-text h2{font-size:2rem;margin:0 0 .6rem}
+.future-text h2 span{color:var(--green)}
+.future-text p{color:var(--muted);line-height:1.7}
+.checks{margin:1rem 0 0 0;padding:0;list-style:none}
+.checks li{margin:.45rem 0;padding-left:1.6rem;position:relative}
+.checks li::before{content:"✓";position:absolute;left:0;top:0;color:var(--green);font-weight:700}
+
+.sticky-cards{display:grid;gap:1rem}
+.note{border-radius:.8rem;padding:1.1rem;background:#e9fbe6;box-shadow:var(--shadow)}
+.note .icon{font-size:1.4rem;margin-bottom:.3rem}
+.note.green{background:#e8f6ed;border-left:6px solid #35a76b}
+.note.yellow{background:#fff3da;border-left:6px solid var(--yellow)}
+
+/* Product cards (Servicios, Misión, Visión, etc.) */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:1.2rem;
+  padding:2.2rem 0;
+  opacity:1; /* VISIBLE */
+  transform:none; /* VISIBLE */
+}
+.card{background:var(--card);border-radius:.9rem;padding:1.2rem;box-shadow:var(--shadow);transition:transform .2s, box-shadow .2s}
+.card:hover{transform:translateY(-6px);box-shadow:0 20px 40px rgba(0,0,0,.12)}
+.card .thumb{width:400px;height:100px;border-radius:50%;}
+.card .thumb img{width:130px;height:64px;object-fit:contain}
+.card h4{
+  margin:.2rem 0 .3rem 0
+}
+.card p{color:var(--muted);font-size:.95rem;line-height:1.55}
+
+/* Healthy banner */
+/* Banner saludable */
+.healthy {
+  padding: 1rem 2rem;
+  text-align: center;
+  background: linear-gradient(135deg, #16382b, #2e8b57);
+  color: #fff;
+  position: relative;
+}
+
+.healthy h2.big {
+  margin: 0;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+}
+
+.healthy h2.alt {
+  color: #f7b84b;
+  margin-top: .6rem;
+}
+
+.healthy .sub-banner {
+  margin-top: 1rem;
+  font-size: 1.15rem;
+  opacity: 0.95;
+}
+
+.banner-btn {
+  margin-top: 2rem;
+  background: #f7b84b;
+  color: #16382b;
+  font-weight: 600;
+  border-radius: .6rem;
+  padding: 1rem 2.2rem;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+  transition: all .3s ease;
+}
+.banner-btn:hover {
+  background: #ffcc66;
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.25);
+}
+
+/* Beneficios */
+.beneficios{text-align:center;padding:3rem 0}
+.benef-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin:1.2rem 0 1.6rem}
+.benef{background:#eaf6ef;border:1px solid #d9eee4;border-radius:.8rem;padding:1.2rem;text-align:left}
+.benef h3{margin:.2rem 0 1rem}
+.benef li{margin:.4rem 0}
+
+/* Contact / footer */
+.contacto{background:#16382b;color:#e9fff5;padding:2.4rem 0;text-align:center;margin-top:1rem}
+.footer{background:#525c59;color:#e7e7e7}
+.footer .foot{display:flex;align-items:center;justify-content:space-between;padding:1rem 0}
+.footer a{color:#e7e7e7;text-decoration:none;margin-left:1rem}
+.footer a:hover{color:#fff}
+
+/* Responsive */
+@media (max-width:1100px){
+  .future{grid-template-columns: 320px 1fr; }
+  .sticky-cards{grid-column:1/-1;grid-template-columns:1fr 1fr}
+}
+@media (max-width:900px){
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .what{grid-template-columns:1fr}
+  .benef-grid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .site-header .menu{display:none}
+  .hero-inner{padding-inline:0}
+  .hero-title .script{font-size:2.4rem}
+  .hero-title .solid{font-size:2.1rem}
+  .future{grid-template-columns:1fr}
+  .pic .pic-small{display:none}
+  .cards{grid-template-columns:1fr}
+  .footer .foot{flex-direction:column;gap:.6rem}
+}
+
+/* Beneficios */
+.beneficios {
+  text-align: center;
+  padding: 4rem 0;
+  background: #f6f7f8;
+}
+
+.benef-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin: 2rem 0 3rem;
+}
+
+.benef {
+  background: var(--card);
+  border-radius: .8rem;
+  padding: 2rem 1.5rem;
+  text-align: left;
+  box-shadow: var(--shadow);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.benef:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+}
+
+.benef h3 {
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--green-900);
+}
+
+.benef ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.benef li {
+  margin: 0.6rem 0;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--muted);
+  transition: color 0.3s, transform 0.3s;
+}
+
+.benef li i {
+  color: var(--green);
+}
+
+.benef li:hover {
+  color: var(--green-900);
+  transform: translateX(4px);
+}
+
+/* Colores diferenciales */
+.benef-vendedor { border-left: 6px solid #35a76b; }
+.benef-comprador { border-left: 6px solid #f7b84b; }
+
+/* CTA */
+.cta-benef { text-align: center; margin-top: 2rem; }
+
+.cta-btn {
+  display: inline-block;
+  background: linear-gradient(90deg, #2e8b57, #35a76b);
+  color: #fff;
+  padding: 1rem 2rem;
+  border-radius: .8rem;
+  font-weight: 600;
+  font-size: 1.1rem;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.cta-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 12px 30px rgba(0,0,0,.2);
+}
+
+/* Fondos diferenciados */
+.future { background: #f6f7f8; padding: 5rem 0; }
+.identity { background: #ffffff; padding: 5rem 0; }
+.services { background: linear-gradient(180deg, #ffffff, #f0fdf4); padding: 5rem 0; }
+
+/* Separadores */
+.separator svg { display: block; width: 100%; height: auto; }
+
+/* Animaciones */
+.reveal {
+  opacity: 0;
+  transform: translateY(60px);
+  transition: all 0.9s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+.reveal.show { opacity: 1; transform: none; }
+
+.reveal-left { transform: translateX(-80px); }
+.reveal-right { transform: translateX(80px); }
+.reveal-zoom { transform: scale(0.85); }
+
+.reveal-left.show,
+.reveal-right.show,
+.reveal-zoom.show {
+  opacity: 1;
+  transform: none;
+}
+
+
+.card h4 {
+  font-size: 25px;
+}
+
+.card image {
+  height: 40px;
+}

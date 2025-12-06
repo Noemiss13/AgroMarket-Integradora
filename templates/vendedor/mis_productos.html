@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Productos - AgroMarket</title>
+    <link rel="stylesheet" href="/static/css/navbar.css">
+    <link rel="stylesheet" href="/static/css/estilos_vendedor.css">
+    <link rel="stylesheet" href="/static/css/breadcrumbs.css">
+    <link rel="stylesheet" href="/static/css/navigation-header.css">
+    <link rel="stylesheet" href="/static/css/mis_productos.css?v=6">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+    
+    <!-- Firebase Instant -->
+    <script src="/static/js/firebase-instant.js"></script>
+</head>
+<body data-page="mis-productos">
+<nav>
+    <div class="nav-left">
+        <div class="logo"><h2>AgroMarket</h2></div>
+        <div class="saludo-usuario">Hola, <strong>{{ nombre }}</strong></div>
+    </div>
+    <div class="menu">
+        <a href="/vendedor/panel">Home</a>
+        <a href="/vendedor/agregar_producto">Agregar Productos</a>
+        <a href="/vendedor/mis_productos" class="activo">Mis Productos</a>
+        <a href="/vendedor/ventas">Ventas</a>
+        <a href="/auth/perfil">Mi Perfil</a>
+        <a href="#" onclick="cerrarSesion()">Cerrar Sesión</a>
+    </div>
+</nav>
+
+<main>
+    <!-- Navigation Header -->
+    <div class="navigation-header">
+        <div></div>
+        <div class="breadcrumbs">
+            <a href="/vendedor/panel">Inicio</a>
+            <span>/</span>
+            <span>Mis productos</span>
+        </div>
+    </div>
+    <div class="container">
+        <div class="header">
+            <h1>Mis productos</h1>
+        </div>
+        
+        <div class="filters-section">
+            <div class="search-box">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="searchInput" placeholder="Buscar productos por nombre..." class="search-input">
+            </div>
+            <div class="filter-buttons">
+                <button class="filter-btn" id="categoryFilter">
+                    <i class="fas fa-filter"></i> Categoría
+                </button>
+                <button class="filter-btn" id="statusFilter">
+                    <i class="fas fa-toggle-on"></i> Estado
+                </button>
+                <button class="add-btn" onclick="window.location.href='/vendedor/agregar_producto'">
+                    <i class="fas fa-plus"></i> Agregar Producto
+                </button>
+            </div>
+        </div>
+        
+        <div class="products-table-container scheme-original" id="productsTable" style="display: none;">
+            <table class="products-table scheme-original">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Categoría</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Unidad</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="productsBody"></tbody>
+            </table>
+        </div>
+        <div class="table-loader" id="productsLoader">
+            <div class="loading-card">
+                <i class="fas fa-spinner fa-spin"></i>
+                <h4>Cargando tus productos</h4>
+                <p>Conectando con la base de datos...</p>
+            </div>
+        </div>
+        <div class="table-empty" id="productsEmpty" style="display: none;"></div>
+        
+        <div class="pagination-container" id="paginationContainer" style="display: none;">
+            <div class="pagination-info" id="paginationInfo"></div>
+            <div class="pagination-buttons">
+                <button class="pagination-btn" id="prevBtn" onclick="window.changePage(-1)">Anterior</button>
+                <button class="pagination-btn" id="nextBtn" onclick="window.changePage(1)">Siguiente</button>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<script src="{{ url_for('static', filename='js/firebase-instant.js') }}"></script>
+<script src="{{ url_for('static', filename='js/productos-common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/mis-productos.js') }}"></script>
+</body>
+</html>

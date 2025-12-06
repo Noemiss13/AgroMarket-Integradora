@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Carrito - AgroMarket</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#2e8b57">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/icons/favicon.ico') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='images/icons/icon-192.png') }}">
+    <link rel="apple-touch-icon" sizes="512x512" href="{{ url_for('static', filename='images/icons/icon-512.png') }}">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos_comprador.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/breadcrumbs.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/navigation-header.css') }}">
+</head>
+<body>
+    <!-- ====== MENÚ SUPERIOR ====== -->
+    <nav>
+        <div class="nav-left">
+            <div class="logo">
+                <h2>AgroMarket</h2>
+            </div>
+            <div class="saludo-usuario">Hola, <strong>{{ nombre }}</strong></div>
+        </div>
+        <div class="menu">
+            <a href="{{ url_for('comprador.panel_comprador') }}">Inicio</a>
+            <a href="{{ url_for('comprador.ver_productos') }}">Productos</a>
+            <a href="{{ url_for('comprador.ver_carrito') }}" class="activo">Carrito</a>
+            <a href="{{ url_for('auth.perfil') }}">Mi Perfil</a>
+            <a href="{{ url_for('auth.logout') }}">Cerrar Sesión</a>
+        </div>
+    </nav>
+
+    <!-- ====== CONTENIDO PRINCIPAL ====== -->
+    <main class="carrito-main">
+        <!-- Navigation Header -->
+        <div class="navigation-header">
+            <div></div>
+            <div class="breadcrumbs">
+                <a href="/comprador/panel">Inicio</a>
+                <span>/</span>
+                <span>Carrito</span>
+            </div>
+        </div>
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-messages">
+              {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                  {% if category == 'success' %}
+                    <i class="fas fa-check-circle"></i>
+                  {% elif category == 'danger' %}
+                    <i class="fas fa-exclamation-circle"></i>
+                  {% elif category == 'warning' %}
+                    <i class="fas fa-exclamation-triangle"></i>
+                  {% elif category == 'info' %}
+                    <i class="fas fa-info-circle"></i>
+                  {% endif %}
+                  {{ message }}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% if carrito %}
+            <!-- ===== COLUMNA IZQUIERDA: LISTA DE PRODUCTOS ===== -->
+            <section class="carrito-productos">
+                <header class="carrito-header">
+                    <h1>Carrito</h1>
+                    <p>Revisa tus artículos antes de pagar</p>
+                </header>
+
+                <div class="productos-lista">
+                    {% for item in carrito %}
+                    <div class="producto-carrito-item">
+                        <div class="producto-imagen">
+                            <img src="{{ url_for('static', filename='uploads/' + item.imagen) if item.imagen else url_for('static', filename='images/default-product.png') }}" alt="{{ item.nombre }}" loading="lazy">
+                        </div>
+                        <div class="producto-info">
+                            <h3>{{ item.nombre }}</h3>
+                            <div class="producto-details">
+                                <span class="producto-origin">{{ item.origen if item.origen else 'Local' }} • {{ item.unidad if item.unidad else 'kg' }}</span>
+                            </div>
+                            <div class="producto-cantidad">
+                                <div class="cantidad-controls">
+                                    <form action="{{ url_for('comprador.disminuir_cantidad', producto_id=item.id) }}" method="POST" style="display: inline;">
+                                        <button type="submit" class="btn-cantidad-carrito disminuir" title="Disminuir cantidad">-</button>
+                                    </form>
+                                    <span class="cantidad-display">{{ item.cantidad }} {{ item.unidad if item.unidad else 'kg' }}</span>
+                                    <form action="{{ url_for('comprador.aumentar_cantidad', producto_id=item.id) }}" method="POST" style="display: inline;">
+                                        <button type="submit" class="btn-cantidad-carrito aumentar" title="Aumentar cantidad">+</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="producto-precio">
+                            <span>${{ "%.2f"|format((item.precio|float * item.cantidad)) }}</span>
+                        </div>
+                        <div class="producto-acciones">
+                                <form action="{{ url_for('comprador.eliminar_del_carrito', producto_id=item.id) }}" method="POST">
+                                <button type="submit" class="btn-eliminar" title="Eliminar del carrito">🗑️</button>
+                                </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="carrito-nota">
+                    <p>Nota: Las cantidades y precios son referenciales.</p>
+                </div>
+
+                <!-- Sección de dirección de envío -->
+                <div class="direccion-envio-section accordion-section">
+                    <div class="accordion-header" onclick="toggleAccordion('direccion-content')">
+                        <div class="accordion-title">
+                            <h3>Dirección de envío</h3>
+                            <p class="direccion-subtitle">¿Dónde quieres recibir tu pedido?</p>
+                        </div>
+                        <span class="accordion-icon" id="direccion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content" id="direccion-content" style="display: none;">
+                        <div class="form-group">
+                            <label for="ciudad">Ciudad de entrega</label>
+                            <select id="ciudad" name="ciudad" required>
+                                <option value="">Selecciona una ciudad</option>
+                                <option value="Ocosingo">Ocosingo</option>
+                                <option value="San Cristóbal de las Casas">San Cristóbal de las Casas</option>
+                                <option value="Comitán de Domínguez">Comitán de Domínguez</option>
+                                <option value="Tuxtla Gutiérrez">Tuxtla Gutiérrez</option>
+                                <option value="Yajalón">Yajalón</option>
+                                <option value="Bachajón">Bachajón</option>
+                                <option value="Palenque">Palenque</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="telefono">Número de teléfono</label>
+                            <input type="tel" id="telefono" name="telefono" placeholder="Ej: 9611234567" pattern="[0-9]{10}" maxlength="10" required>
+                            <small class="form-text">Ingresa 10 dígitos sin espacios ni guiones. El conductor se comunicará contigo para coordinar la entrega.</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulario de método de pago -->
+                <div class="metodo-pago-section accordion-section">
+                    <div class="accordion-header" onclick="toggleAccordion('pago-content')">
+                        <div class="accordion-title">
+                            <h3>Método de pago</h3>
+                            <p class="metodo-pago-subtitle">Selecciona tu método de pago</p>
+                        </div>
+                        <span class="accordion-icon" id="pago-icon">▼</span>
+                    </div>
+                    <div class="accordion-content" id="pago-content" style="display: none;">
+                        <div class="metodo-pago-options">
+                        <div class="metodo-option" data-value="efectivo">
+                            <input type="radio" id="metodo_efectivo" name="metodo_pago" value="efectivo">
+                            <label for="metodo_efectivo">
+                                <span class="metodo-icon">💵</span>
+                                <div class="metodo-info">
+                                    <span class="metodo-title">Efectivo contra entrega</span>
+                                    <span class="metodo-desc">Paga cuando recibas tu pedido</span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="metodo-option" data-value="transferencia">
+                            <input type="radio" id="metodo_transferencia" name="metodo_pago" value="transferencia">
+                            <label for="metodo_transferencia">
+                                <span class="metodo-icon">🏦</span>
+                                <div class="metodo-info">
+                                    <span class="metodo-title">Transferencia bancaria</span>
+                                    <span class="metodo-desc">Transferencia directa a nuestra cuenta</span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="metodo-option" data-value="tarjeta">
+                            <input type="radio" id="metodo_tarjeta" name="metodo_pago" value="tarjeta">
+                            <label for="metodo_tarjeta">
+                                <span class="metodo-icon">💳</span>
+                                <div class="metodo-info">
+                                    <span class="metodo-title">Tarjeta de débito/crédito</span>
+                                    <span class="metodo-desc">Pago seguro con Stripe</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Mensaje para efectivo -->
+                    <div id="efectivo-mensaje" class="metodo-mensaje" style="display: none;">
+                        <div class="mensaje-info">
+                            <span class="mensaje-icon">💡</span>
+                            <div class="mensaje-content">
+                                <h4>Información importante</h4>
+                                <p>Al seleccionar pago en efectivo, deberás pagar el monto total cuando recibas tu pedido. El repartidor llevará el cambio exacto.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Campos adicionales para tarjeta -->
+                    <div id="tarjeta-campos" class="tarjeta-campos" style="display: none;">
+                        <div class="form-group">
+                            <label for="nombre_titular">Nombre del titular</label>
+                            <input type="text" id="nombre_titular" name="nombre_titular" placeholder="Nombre completo del titular" maxlength="100" required>
+                        </div>
+
+                        <!-- Elemento de Stripe para tarjeta -->
+                        <div id="stripe-card-container" style="display: none;">
+                            <div class="form-group">
+                                <label class="form-label">Información de la tarjeta</label>
+                                <div id="card-element" class="stripe-input-container">
+                                    <!-- Stripe Elements creará los campos aquí -->
+                                </div>
+                                <div id="card-errors" class="error-message" role="alert"></div>
+                                <!-- Mensaje de error de pago -->
+                                <div id="payment-error" class="error-message" style="display: none;"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="enviar_comprobante" name="enviar_comprobante" value="1">
+                                Enviar comprobante al correo electrónico
+                            </label>
+                        </div>
+                        
+                        <!-- Mensaje de error de pago -->
+                        <div id="payment-error" class="payment-error" style="display: none;"></div>
+                        
+                        <!-- Loading spinner -->
+                        <div id="payment-loading" class="payment-loading" style="display: none;">
+                            <div class="spinner"></div>
+                            <p>Procesando pago...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== COLUMNA DERECHA: RESUMEN Y CHECKOUT ===== -->
+            <aside class="carrito-checkout">
+                <div class="checkout-summary">
+                    <h3>Resumen del pedido</h3>
+                    <div class="summary-line">
+                        <span>Subtotal</span>
+                        <span>${{ "%.2f"|format(total) }}</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>Envío estimado</span>
+                        <span>$4.50</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>Impuestos</span>
+                        <span>${{ "%.2f"|format(total * 0.1) }}</span>
+                    </div>
+                    <div class="summary-line total">
+                        <span>Total</span>
+                        <span>${{ "%.2f"|format(total * 1.1 + 4.50) }}</span>
+                    </div>
+                </div>
+
+                <form action="{{ url_for('comprador.finalizar_compra') }}" method="POST" class="checkout-form">
+                    <button type="submit" class="btn-proceder-pago" id="stripe-payment-button">Proceder al pago</button>
+                </form>
+            </aside>
+        {% else %}
+            <!-- ===== CARRITO VACÍO ===== -->
+            <div class="carrito-vacio">
+                <div class="carrito-vacio-content">
+                    <h1>Tu carrito está vacío</h1>
+                    <p>Agrega algunos productos deliciosos para comenzar tu compra</p>
+                    <a href="{{ url_for('comprador.ver_productos') }}" class="btn-comenzar-compras">Comenzar a comprar</a>
+                </div>
+            </div>
+        {% endif %}
+    </main>
+
+    <!-- ===== JavaScript ===== -->
+    <!-- Firebase SDKs para carrito dinámico -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js"></script>
+    <script src="/static/js/firebase-config.js"></script>
+    <script src="/static/js/firebase-notifications.js"></script>
+
+    <script>
+        // Render dinámico del carrito desde Firestore
+
+    // Render dinámico del carrito desde Firestore
+    let db;
+    let carritoItems = [];
+
+    async function initFirebaseCarrito() {
+        try {
+            if (typeof firebase === 'undefined') return false;
+
+            // 🔹 Solo obtener la instancia ya inicializada
+            db = firebase.app().firestore(); 
+            return true;
+        } catch (e) {
+            console.error('Error inicializando Firebase (carrito):', e);
+            return false;
+        }
+    }
+
+        // Actualiza el saludo del usuario usando Firebase Auth/Firestore (same logic as perfil.html)
+        async function actualizarSaludoUsuario() {
+            try {
+                const user = firebase.auth().currentUser;
+                if (!user) {
+                    console.log('Usuario no autenticado, no se puede actualizar el saludo.');
+                    return;
+                }
+
+                console.log('✅ Usuario autenticado encontrado:', {
+                    uid: user.uid,
+                    email: user.email,
+                    displayName: user.displayName,
+                    emailVerified: user.emailVerified
+                });
+                
+                // Obtener datos del usuario desde Firestore (same as perfil.html)
+                const userDoc = await db.collection('usuarios').doc(user.uid).get();
+                
+                let nombre = 'Usuario'; // Default fallback
+                
+                if (userDoc.exists) {
+                    const userData = userDoc.data();
+                    nombre = userData.nombre || user.displayName || user.email.split('@')[0];
+                    console.log('✅ Nombre obtenido de Firestore:', nombre);
+                } else {
+                    // Fallback to displayName or email part
+                    nombre = user.displayName || user.email.split('@')[0];
+                    console.log('⚠️ Usuario sin datos en Firestore, usando fallback:', nombre);
+                }
+
+                const el = document.querySelector('.saludo-usuario strong');
+                if (el) {
+                    el.textContent = nombre;
+                    console.log('✅ Saludo actualizado a:', nombre);
+                } else {
+                    console.log('❌ Elemento .saludo-usuario strong no encontrado.');
+                }
+            } catch (error) {
+                console.error('❌ Error actualizando saludo:', error);
+                // Fallback to email part
+                const user = firebase.auth().currentUser;
+                if (user) {
+                    const nombre = user.email.split('@')[0];
+                    const el = document.querySelector('.saludo-usuario strong');
+                    if (el) {
+                        el.textContent = nombre;
+                    }
+                }
+            }
+        }
+
+        function currency(n) {
+            return `$${Number(n || 0).toFixed(2)}`;
+        }
+
+        function renderCarritoDin() {
+            const main = document.querySelector('main.carrito-main');
+            const vacio = main.querySelector('.carrito-vacio');
+            const serverSection = main.querySelector('.carrito-productos');
+            const serverAside = main.querySelector('.carrito-checkout');
+
+            // Si no hay items, mostrar vacío y salir
+            if (!carritoItems || carritoItems.length === 0) {
+                if (serverSection) serverSection.style.display = '';
+                if (serverAside) serverAside.style.display = '';
+                if (vacio) vacio.style.display = '';
+                return;
+            }
+
+            // Ocultar server-render si existe y estado vacío
+            if (vacio) vacio.style.display = 'none';
+            if (serverSection) serverSection.style.display = 'none';
+            if (serverAside) serverAside.style.display = 'none';
+
+            let contenedor = document.getElementById('carrito-dinamico');
+            if (!contenedor) {
+                contenedor = document.createElement('div');
+                contenedor.id = 'carrito-dinamico';
+                contenedor.style.display = 'grid';
+                contenedor.style.gridTemplateColumns = '1fr 320px';
+                contenedor.style.gap = '1.5rem';
+                main.appendChild(contenedor);
+            }
+
+            const subtotal = carritoItems.reduce((acc, it) => acc + (Number(it.precio) * Number(it.cantidad)), 0);
+            const envio = 4.50;
+            const impuestos = subtotal * 0.1;
+            const total = subtotal + envio + impuestos;
+
+            // Columna izquierda: lista
+            const izquierda = document.createElement('section');
+            izquierda.className = 'carrito-productos';
+            izquierda.innerHTML = `
+                <header class="carrito-header">
+                    <h1>Carrito</h1>
+                    <p>Revisa tus artículos antes de pagar</p>
+                </header>
+                <div class="productos-lista" id="lista-carrito-din"></div>
+                <div class="carrito-nota"><p>Nota: Las cantidades y precios son referenciales.</p></div>
+                
+                <!-- Sección de dirección de envío -->
+                <div class="direccion-envio-section accordion-section">
+                    <div class="accordion-header" onclick="toggleAccordion('direccion-content-din')">
+                        <div class="accordion-title">
+                            <h3>Dirección de envío</h3>
+                            <p class="direccion-subtitle">¿Dónde quieres recibir tu pedido?</p>
+                        </div>
+                        <span class="accordion-icon" id="direccion-icon-din">▼</span>
+                    </div>
+                    <div class="accordion-content" id="direccion-content-din" style="display: none;">
+                        <div class="form-group">
+                            <label for="ciudad_din">Ciudad de entrega</label>
+                            <select id="ciudad_din" name="ciudad_din" required>
+                                <option value="">Selecciona una ciudad</option>
+                                <option value="Ocosingo">Ocosingo</option>
+                                <option value="San Cristóbal de las Casas">San Cristóbal de las Casas</option>
+                                <option value="Comitán de Domínguez">Comitán de Domínguez</option>
+                                <option value="Tuxtla Gutiérrez">Tuxtla Gutiérrez</option>
+                                <option value="Yajalón">Yajalón</option>
+                                <option value="Bachajón">Bachajón</option>
+                                <option value="Palenque">Palenque</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="telefono_din">Número de teléfono</label>
+                            <input type="tel" id="telefono_din" name="telefono_din" placeholder="Ej: 9611234567" pattern="[0-9]{10}" maxlength="10" required>
+                            <small class="form-text">Ingresa 10 dígitos sin espacios ni guiones. El conductor se comunicará contigo para coordinar la entrega.</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Método de pago -->
+                <div class="metodo-pago-section accordion-section">
+                    <div class="accordion-header" onclick="toggleAccordion('pago-content-din')">
+                        <div class="accordion-title">
+                            <h3>Método de pago</h3>
+                            <p class="metodo-pago-subtitle">Selecciona tu método de pago</p>
+                        </div>
+                        <span class="accordion-icon" id="pago-icon-din">▼</span>
+                    </div>
+                    <div class="accordion-content" id="pago-content-din" style="display: none;">
+                        <div class="metodo-pago-options">
+                            <div class="metodo-option" data-value="efectivo">
+                                <input type="radio" id="metodo_efectivo_din" name="metodo_pago_din" value="efectivo">
+                                <label for="metodo_efectivo_din">
+                                    <span class="metodo-icon">💵</span>
+                                    <div class="metodo-info">
+                                        <span class="metodo-title">Efectivo contra entrega</span>
+                                        <span class="metodo-desc">Paga cuando recibas tu pedido</span>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="metodo-option" data-value="transferencia">
+                                <input type="radio" id="metodo_transferencia_din" name="metodo_pago_din" value="transferencia">
+                                <label for="metodo_transferencia_din">
+                                    <span class="metodo-icon">🏦</span>
+                                    <div class="metodo-info">
+                                        <span class="metodo-title">Transferencia bancaria</span>
+                                        <span class="metodo-desc">Transferencia directa a nuestra cuenta</span>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="metodo-option" data-value="tarjeta">
+                                <input type="radio" id="metodo_tarjeta_din" name="metodo_pago_din" value="tarjeta">
+                                <label for="metodo_tarjeta_din">
+                                    <span class="metodo-icon">💳</span>
+                                    <div class="metodo-info">
+                                        <span class="metodo-title">Tarjeta de débito/crédito</span>
+                                        <span class="metodo-desc">Pago seguro con Stripe</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Mensaje para efectivo -->
+                        <div id="efectivo-mensaje-din" class="metodo-mensaje" style="display: none;">
+                            <div class="mensaje-info">
+                                <span class="mensaje-icon">💡</span>
+                                <div class="mensaje-content">
+                                    <h4>Información importante</h4>
+                                    <p>Al seleccionar pago en efectivo, deberás pagar el monto total cuando recibas tu pedido. El repartidor llevará el cambio exacto.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Campos adicionales para tarjeta -->
+                        <div id="tarjeta-campos-din" class="tarjeta-campos" style="display: none;">
+                            <div class="form-group">
+                                <label for="nombre_titular_din">Nombre del titular</label>
+                                <input type="text" id="nombre_titular_din" name="nombre_titular_din" placeholder="Nombre completo del titular" maxlength="100" required>
+                            </div>
+                            
+                            <!-- Elementos de Stripe separados para formulario tradicional -->
+                            <div id="stripe-card-container-din" style="display: none;">
+                                <div class="form-group">
+                                    <label for="card-number-element-din" class="form-label">Número de tarjeta</label>
+                                    <div class="card-number-wrapper">
+                                        <div id="card-number-element-din" class="stripe-field-input">
+                                            <!-- Stripe creará el campo aquí -->
+                                        </div>
+                                        <div id="card-brand-icon-din" class="card-brand-icon">
+                                            <!-- Icono de la marca de tarjeta aparecerá aquí -->
+                                        </div>
+                                    </div>
+                                    <div id="card-number-errors-din" class="field-error"></div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group form-group-half">
+                                        <label for="card-expiry-element-din" class="form-label">Fecha de vencimiento</label>
+                                        <div id="card-expiry-element-din" class="stripe-field-input">
+                                            <!-- Stripe creará el campo aquí -->
+                                        </div>
+                                        <div id="card-expiry-errors-din" class="field-error"></div>
+                                    </div>
+                                    
+                                    <div class="form-group form-group-half">
+                                        <label for="card-cvc-element-din" class="form-label">CVC</label>
+                                        <div id="card-cvc-element-din" class="stripe-field-input">
+                                            <!-- Stripe creará el campo aquí -->
+                                        </div>
+                                        <div id="card-cvc-errors-din" class="field-error"></div>
+                                    </div>
+                                </div>
+                                
+                                <div id="card-errors-din" class="error-message" role="alert"></div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="enviar_comprobante_din" name="enviar_comprobante_din" value="1">
+                                    Enviar comprobante al correo electrónico
+                                </label>
+                            </div>
+                            
+                            <!-- Mensaje de error de pago -->
+                            <div id="payment-error-din" class="payment-error" style="display: none;"></div>
+                            
+                            <!-- Loading spinner -->
+                            <div id="payment-loading-din" class="payment-loading" style="display: none;">
+                                <div class="spinner"></div>
+                                <p>Procesando pago...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Columna derecha: resumen
+            const derecha = document.createElement('aside');
+            derecha.className = 'carrito-checkout';
+            derecha.innerHTML = `
+                <div class="checkout-summary">
+                    <h3>Resumen del pedido</h3>
+                    <div class="summary-line"><span>Subtotal</span><span id="subtotal-din">${currency(subtotal)}</span></div>
+                    <div class="summary-line"><span>Envío estimado</span><span id="envio-din">${currency(envio)}</span></div>
+                    <div class="summary-line"><span>Impuestos</span><span id="impuestos-din">${currency(impuestos)}</span></div>
+                    <div class="summary-line total"><span>Total</span><span id="total-din">${currency(total)}</span></div>
+                </div>
+                
+                <form class="checkout-form" id="checkout-form-din" onsubmit="event.preventDefault(); procesarPagoDin();">
+                    <button type="submit" class="btn-proceder-pago" id="stripe-payment-button-din">Proceder al pago</button>
+                </form>
+            `;
+
+            contenedor.innerHTML = '';
+            contenedor.appendChild(izquierda);
+            contenedor.appendChild(derecha);
+
+            // Configurar listeners para métodos de pago dinámicos
+            setTimeout(() => {
+                configurarMetodosPagoDin(total);
+                // Formulario de dirección manual - sin Google Maps
+            }, 100);
+
+            // Render de items
+            const lista = izquierda.querySelector('#lista-carrito-din');
+            lista.innerHTML = carritoItems.map((item) => {
+                const imagen = item.imagen && String(item.imagen).trim() !== '' ? item.imagen : '/static/images/product-placeholder.png';
+                return `
+                    <div class="producto-carrito-item" data-doc-id="${item._docId}">
+                        <div class="producto-imagen">
+                            <img src="${imagen}" alt="${item.nombre}" loading="lazy" onerror="this.src='/static/images/product-placeholder.png'">
+                        </div>
+                        <div class="producto-info">
+                            <h3>${item.nombre}</h3>
+                            <div class="producto-details">
+                                <span class="producto-origin">${item.origen || 'Local'} • ${item.unidad || 'kg'}</span>
+                            </div>
+                            <div class="producto-cantidad">
+                                <div class="cantidad-controls">
+                                    <button class="btn-cantidad-carrito disminuir" onclick="actualizarCantidadDin('${item._docId}', -1)">-</button>
+                                    <span class="cantidad-display">${item.cantidad} ${item.unidad || 'kg'}</span>
+                                    <button class="btn-cantidad-carrito aumentar" onclick="actualizarCantidadDin('${item._docId}', 1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="producto-precio">
+                            <span>${currency(Number(item.precio) * Number(item.cantidad))}</span>
+                        </div>
+                        <div class="producto-acciones">
+                            <button class="btn-eliminar" onclick="eliminarItemDin('${item._docId}')" title="Eliminar del carrito">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function cargarCarritoDin() {
+            try {
+                const ok = await initFirebaseCarrito();
+                if (!ok) return;
+                const user = firebase.auth().currentUser;
+                if (!user) return;
+
+                const snap = await db.collection('carrito').where('usuario_id', '==', user.uid).get();
+                carritoItems = [];
+                snap.forEach(doc => {
+                    carritoItems.push({ _docId: doc.id, ...doc.data() });
+                });
+                renderCarritoDin();
+            } catch (e) {
+                console.error('Error cargando carrito dinámico:', e);
+            }
+        }
+
+        async function actualizarCantidadDin(docId, delta) {
+            try {
+                const idx = carritoItems.findIndex(i => i._docId === docId);
+                if (idx === -1) return;
+                const item = carritoItems[idx];
+                const nuevo = Math.max(1, Number(item.cantidad) + Number(delta));
+                // Opcional: si conoces el stock, podrías limitar aquí
+                await db.collection('carrito').doc(docId).update({ cantidad: nuevo, fecha_agregado: new Date().toISOString() });
+                carritoItems[idx].cantidad = nuevo;
+                renderCarritoDin();
+            } catch (e) {
+                console.error('Error actualizando cantidad:', e);
+            }
+        }
+
+        async function eliminarItemDin(docId) {
+            try {
+                await db.collection('carrito').doc(docId).delete();
+                carritoItems = carritoItems.filter(i => i._docId !== docId);
+                renderCarritoDin();
+            } catch (e) {
+                console.error('Error eliminando item:', e);
+            }
+        }
+
+        // Variable global para almacenar el total actual
+        let totalCarritoDin = 0;
+        let cardElementDin = null;
+
+        // Configurar métodos de pago dinámicos
+        function configurarMetodosPagoDin(total) {
+            totalCarritoDin = total;
+            console.log('💰 Total del carrito:', total);
+            
+            const metodoOptions = document.querySelectorAll('input[name="metodo_pago_din"]');
+            const tarjetaCampos = document.getElementById('tarjeta-campos-din');
+            const efectivoMensaje = document.getElementById('efectivo-mensaje-din');
+            const stripeCardContainer = document.getElementById('stripe-card-container-din');
+
+            metodoOptions.forEach(option => {
+                option.addEventListener('change', function() {
+                    if (tarjetaCampos) tarjetaCampos.style.display = 'none';
+                    if (efectivoMensaje) efectivoMensaje.style.display = 'none';
+                    if (stripeCardContainer) stripeCardContainer.style.display = 'none';
+                    
+                    const nombreTitular = document.getElementById('nombre_titular_din');
+                    if (nombreTitular) nombreTitular.required = false;
+
+                    if (this.value === 'tarjeta') {
+                        if (tarjetaCampos) tarjetaCampos.style.display = 'block';
+                        if (stripeCardContainer) stripeCardContainer.style.display = 'block';
+                        if (nombreTitular) nombreTitular.required = true;
+                        // Inicializar Stripe card element
+                        setTimeout(() => {
+                            inicializarStripeDin();
+                        }, 300);
+                    } else if (this.value === 'efectivo') {
+                        if (efectivoMensaje) efectivoMensaje.style.display = 'block';
+                    }
+                });
+            });
+        }
+
+        // Inicializar Stripe para carrito dinámico con campos separados
+        function inicializarStripeDin() {
+            if (typeof Stripe === 'undefined') {
+                console.error('Stripe no está cargado');
+                return;
+            }
+
+            const cardNumberContainer = document.getElementById('card-number-element-din');
+            const cardExpiryContainer = document.getElementById('card-expiry-element-din');
+            const cardCvcContainer = document.getElementById('card-cvc-element-din');
+            
+            if (!cardNumberContainer || !cardExpiryContainer || !cardCvcContainer) {
+                console.error('Contenedores de Stripe no encontrados');
+                return;
+            }
+
+            // Limpiar contenedores
+            cardNumberContainer.innerHTML = '';
+            cardExpiryContainer.innerHTML = '';
+            cardCvcContainer.innerHTML = '';
+
+            try {
+                // Inicializar Stripe si no existe con diseño personalizado para formulario tradicional
+                if (!window.stripeDin) {
+                    window.stripeDin = Stripe('pk_test_51S4nWTKFtQrWkPCD3FRrULpKifZ43LK9m3RcNn9TFpbzYqNU36uInxGyKRuuV78HtuC5drNe0qeZWei34yKGiYeF00M9L6swJq');
+                    window.elementsDin = window.stripeDin.elements({
+                        appearance: {
+                            theme: 'none',
+                            variables: {
+                                colorPrimary: '#2ba656',
+                                colorBackground: '#ffffff',
+                                colorText: '#2c3e50',
+                                colorDanger: '#e74c3c',
+                                colorTextSecondary: '#6c757d',
+                                fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+                                fontSizeBase: '16px',
+                                spacingUnit: '4px'
+                            },
+                            rules: {
+                                '.Input': {
+                                    backgroundColor: '#ffffff',
+                                    border: '2px solid #e9ecef',
+                                    borderRadius: '8px',
+                                    padding: '12px 14px',
+                                    fontSize: '16px',
+                                    transition: 'all 0.2s ease',
+                                    boxShadow: 'none'
+                                },
+                                '.Input:focus': {
+                                    borderColor: '#2ba656',
+                                    boxShadow: '0 0 0 3px rgba(43, 166, 86, 0.1)',
+                                    outline: 'none'
+                                },
+                                '.Input--invalid': {
+                                    borderColor: '#e74c3c',
+                                    color: '#e74c3c'
+                                },
+                                '.Input--empty': {
+                                    borderColor: '#e9ecef'
+                                }
+                            }
+                        }
+                    });
+                }
+
+                // Crear elementos separados para formulario tradicional
+                const cardNumberElement = window.elementsDin.create('cardNumber', {
+                    placeholder: '1234 5678 9012 3456'
+                });
+                
+                const cardExpiryElement = window.elementsDin.create('cardExpiry', {
+                    placeholder: 'MM/AA'
+                });
+                
+                const cardCvcElement = window.elementsDin.create('cardCvc', {
+                    placeholder: '123'
+                });
+
+                // Montar elementos
+                cardNumberElement.mount('#card-number-element-din');
+                cardExpiryElement.mount('#card-expiry-element-din');
+                cardCvcElement.mount('#card-cvc-element-din');
+
+                // Guardar elementos globalmente
+                window.cardNumberElementDin = cardNumberElement;
+                window.cardExpiryElementDin = cardExpiryElement;
+                window.cardCvcElementDin = cardCvcElement;
+
+                // Manejar errores y detección de marca de tarjeta
+                cardNumberElement.on('change', function(event) {
+                    const errorElement = document.getElementById('card-number-errors-din');
+                    const brandIcon = document.getElementById('card-brand-icon-din');
+                    
+                    // Manejar errores
+                    if (errorElement) {
+                        if (event.error && event.error.type === 'validation_error') {
+                            errorElement.textContent = event.error.message;
+                            errorElement.style.display = 'block';
+                        } else {
+                            errorElement.textContent = '';
+                            errorElement.style.display = 'none';
+                        }
+                    }
+                    
+                    // Mostrar icono de marca de tarjeta
+                    if (brandIcon && event.brand) {
+                        const brand = event.brand.toLowerCase();
+                        let brandName = '';
+                        let iconClass = '';
+                        
+                        switch(brand) {
+                            case 'visa':
+                                brandName = 'Visa';
+                                iconClass = 'fab fa-cc-visa';
+                                break;
+                            case 'mastercard':
+                                brandName = 'Mastercard';
+                                iconClass = 'fab fa-cc-mastercard';
+                                break;
+                            case 'amex':
+                            case 'american_express':
+                                brandName = 'American Express';
+                                iconClass = 'fab fa-cc-amex';
+                                break;
+                            case 'discover':
+                                brandName = 'Discover';
+                                iconClass = 'fab fa-cc-discover';
+                                break;
+                            case 'diners':
+                                brandName = 'Diners Club';
+                                iconClass = 'fab fa-cc-diners-club';
+                                break;
+                            case 'jcb':
+                                brandName = 'JCB';
+                                iconClass = 'fab fa-cc-jcb';
+                                break;
+                            default:
+                                brandName = brand.charAt(0).toUpperCase() + brand.slice(1);
+                                iconClass = 'far fa-credit-card';
+                        }
+                        
+                        if (event.complete && event.brand !== 'unknown') {
+                            brandIcon.innerHTML = `<i class="${iconClass}" title="${brandName}"></i>`;
+                            brandIcon.style.display = 'flex';
+                        } else if (!event.empty) {
+                            brandIcon.innerHTML = `<i class="${iconClass}" title="${brandName}"></i>`;
+                            brandIcon.style.display = 'flex';
+                        } else {
+                            brandIcon.innerHTML = '';
+                            brandIcon.style.display = 'none';
+                        }
+                    }
+                });
+
+                cardExpiryElement.on('change', function(event) {
+                    const errorElement = document.getElementById('card-expiry-errors-din');
+                    if (errorElement) {
+                        if (event.error && event.error.type === 'validation_error') {
+                            errorElement.textContent = event.error.message;
+                            errorElement.style.display = 'block';
+                        } else {
+                            errorElement.textContent = '';
+                            errorElement.style.display = 'none';
+                        }
+                    }
+                });
+
+                cardCvcElement.on('change', function(event) {
+                    const errorElement = document.getElementById('card-cvc-errors-din');
+                    if (errorElement) {
+                        if (event.error && event.error.type === 'validation_error') {
+                            errorElement.textContent = event.error.message;
+                            errorElement.style.display = 'block';
+                        } else {
+                            errorElement.textContent = '';
+                            errorElement.style.display = 'none';
+                        }
+                    }
+                });
+
+                console.log('✅ Stripe Card Elements montados (formulario tradicional)');
+
+            } catch (error) {
+                console.error('❌ Error creando Stripe card elements:', error);
+            }
+        }
+
+        // Validar dirección de entrega
+        function validarDireccionEntrega() {
+            const ciudad = document.getElementById('ciudad_din');
+            const telefono = document.getElementById('telefono_din');
+
+            if (!ciudad || !ciudad.value) {
+                alert('Por favor selecciona una ciudad de entrega');
+                return false;
+            }
+
+            if (!telefono || !telefono.value.trim()) {
+                alert('Por favor ingresa tu número de teléfono');
+                return false;
+            }
+
+            // Validar que el teléfono tenga 10 dígitos
+            const telefonoValue = telefono.value.replace(/\D/g, '');
+            if (telefonoValue.length !== 10) {
+                alert('Por favor ingresa un número de teléfono válido de 10 dígitos');
+                return false;
+            }
+
+            return true;
+        }
+
+        function obtenerDireccionCompleta() {
+            const ciudad = document.getElementById('ciudad_din')?.value || '';
+            const telefono = document.getElementById('telefono_din')?.value.trim() || '';
+
+            return {
+                ciudad,
+                telefono,
+                formatted: `${ciudad} (Tel: ${telefono})`
+            };
+        }
+
+        // Procesar pago del carrito dinámico
+        async function procesarPagoDin() {
+            // Validar dirección de entrega primero
+            if (!validarDireccionEntrega()) {
+                // Abrir el acordeón de dirección si está cerrado
+                const direccionContent = document.getElementById('direccion-content-din');
+                if (direccionContent && direccionContent.style.display === 'none') {
+                    toggleAccordion('direccion-content-din');
+                }
+                return;
+            }
+
+            const selectedPaymentMethod = document.querySelector('input[name="metodo_pago_din"]:checked');
+            
+            if (!selectedPaymentMethod) {
+                alert('Por favor selecciona un método de pago');
+                return;
+            }
+
+            if (selectedPaymentMethod.value === 'tarjeta') {
+                await procesarPagoStripeDin();
+            } else {
+                // Para otros métodos, procesar la compra sin Stripe
+                await procesarCompraSinStripe(selectedPaymentMethod.value);
+            }
+        }
+
+        // Procesar pago con Stripe (carrito dinámico)
+        async function procesarPagoStripeDin() {
+            console.log('💳 Procesando pago con Stripe - Total:', totalCarritoDin);
+            
+            // Verificar que los elementos de Stripe estén disponibles
+            if (!window.cardNumberElementDin || !window.cardExpiryElementDin || !window.cardCvcElementDin) {
+                alert('❌ Error: Campos de tarjeta no están disponibles. Por favor selecciona método de pago con tarjeta.');
+                return;
+            }
+
+            const submitButton = document.getElementById('stripe-payment-button-din');
+            const loadingSpinner = document.getElementById('payment-loading-din');
+            const errorContainer = document.getElementById('payment-error-din');
+
+            try {
+                // Mostrar loading
+                if (submitButton) {
+                    submitButton.disabled = true;
+                    submitButton.textContent = 'Procesando...';
+                }
+                if (loadingSpinner) {
+                    loadingSpinner.style.display = 'block';
+                }
+                if (errorContainer) {
+                    errorContainer.style.display = 'none';
+                }
+
+                // Crear Payment Intent con el total correcto
+                const response = await fetch('/comprador/create-payment-intent', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'same-origin', // Incluir cookies de sesión
+                    body: JSON.stringify({
+                        amount: Math.round(totalCarritoDin * 100) // Convertir a centavos
+                    })
+                });
+
+                // Verificar que la respuesta sea JSON
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    const text = await response.text();
+                    console.error('❌ Error: El servidor devolvió HTML en lugar de JSON:', text.substring(0, 200));
+                    throw new Error('Error en el servidor. Por favor, verifica que estés autenticado e intenta nuevamente.');
+                }
+
+                // Verificar status HTTP
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => {
+                        throw new Error(`Error del servidor (${response.status}): ${response.statusText}`);
+                    });
+                    throw new Error(errorData.error || `Error del servidor (${response.status})`);
+                }
+
+                const data = await response.json();
+                console.log('✅ Respuesta del servidor:', data);
+
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                if (!data.client_secret) {
+                    throw new Error('No se recibió el client_secret del servidor');
+                }
+
+                // Confirmar pago
+                const nombreTitular = document.getElementById('nombre_titular_din')?.value || 'Cliente AgroMarket';
+                // Crear el payment method usando los elementos separados
+                const { error: createError, paymentMethod } = await window.stripeDin.createPaymentMethod({
+                    type: 'card',
+                    card: window.cardNumberElementDin,
+                    billing_details: {
+                        name: nombreTitular,
+                    },
+                });
+
+                if (createError) {
+                    throw new Error(createError.message);
+                }
+
+                // Confirmar el pago con el payment method
+                const { error: stripeError, paymentIntent } = await window.stripeDin.confirmCardPayment(
+                    data.client_secret,
+                    {
+                        payment_method: paymentMethod.id
+                    }
+                );
+
+                if (stripeError) {
+                    throw new Error(stripeError.message);
+                }
+
+                // Pago exitoso
+                if (paymentIntent.status === 'succeeded') {
+                    console.log('🎉 Pago exitoso:', paymentIntent.id);
+                    
+                    // Obtener datos de dirección completa
+                    const direccionData = obtenerDireccionCompleta();
+                    
+                    // Guardar compra en Firestore
+                    await guardarCompraEnFirestore('tarjeta', paymentIntent.id, direccionData);
+                    
+                    // Limpiar carrito de Firestore
+                    const user = firebase.auth().currentUser;
+                    if (user && db) {
+                        const carritoSnapshot = await db.collection('carrito')
+                            .where('usuario_id', '==', user.uid)
+                            .get();
+                        
+                        const deletePromises = carritoSnapshot.docs.map(doc => doc.ref.delete());
+                        await Promise.all(deletePromises);
+                        console.log('✅ Carrito limpiado de Firestore');
+                    }
+                    
+                    // Guardar información del pago
+                    localStorage.setItem('totalAmount', totalCarritoDin.toFixed(2));
+                    localStorage.setItem('paymentIntentId', paymentIntent.id);
+                    localStorage.setItem('paymentDate', new Date().toISOString());
+                    
+                    // Redirigir a página de éxito
+                    window.location.href = '/comprador/stripe-success';
+                }
+
+            } catch (error) {
+                console.error('❌ Error en el pago:', error);
+                
+                let errorMsg = 'Error al procesar el pago. Intenta nuevamente.';
+                
+                if (error.message) {
+                    errorMsg = error.message;
+                } else if (typeof error === 'string') {
+                    errorMsg = error;
+                }
+                
+                // Mensajes más amigables para errores comunes
+                if (errorMsg.includes('HTML') || errorMsg.includes('autenticado')) {
+                    errorMsg = '⚠️ Parece que no estás autenticado. Por favor, recarga la página y vuelve a intentar.';
+                } else if (errorMsg.includes('client_secret')) {
+                    errorMsg = '⚠️ Error al crear el intento de pago. Verifica tu conexión e intenta nuevamente.';
+                }
+                
+                if (errorContainer) {
+                    errorContainer.textContent = errorMsg;
+                    errorContainer.style.display = 'block';
+                } else {
+                    alert('Error en el pago: ' + errorMsg);
+                }
+            } finally {
+                // Ocultar loading
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Proceder al pago';
+                }
+                if (loadingSpinner) {
+                    loadingSpinner.style.display = 'none';
+                }
+            }
+        }
+
+        // Procesar compra sin Stripe (efectivo, transferencia)
+        async function procesarCompraSinStripe(metodoPago) {
+            try {
+                // Obtener datos de dirección completa
+                const direccionData = obtenerDireccionCompleta();
+
+                // Guardar compra en Firestore
+                await guardarCompraEnFirestore(metodoPago, null, direccionData);
+
+                // Limpiar carrito de Firestore
+                const user = firebase.auth().currentUser;
+                if (user && db) {
+                    const carritoSnapshot = await db.collection('carrito')
+                        .where('usuario_id', '==', user.uid)
+                        .get();
+                    
+                    const deletePromises = carritoSnapshot.docs.map(doc => doc.ref.delete());
+                    await Promise.all(deletePromises);
+                    console.log('✅ Carrito limpiado de Firestore');
+                }
+
+                // Guardar información del pago
+                localStorage.setItem('totalAmount', totalCarritoDin.toFixed(2));
+                localStorage.setItem('paymentMethod', metodoPago);
+                localStorage.setItem('paymentDate', new Date().toISOString());
+
+                // Redirigir a página de éxito
+                window.location.href = '/comprador/pago_exitoso';
+            } catch (error) {
+                console.error('❌ Error procesando compra:', error);
+                alert('Error al procesar la compra. Por favor, intenta nuevamente.');
+            }
+        }
+
+        // Guardar compra en Firestore
+        async function guardarCompraEnFirestore(metodoPago, paymentIntentId, direccionData) {
+            try {
+                const user = firebase.auth().currentUser;
+                if (!user || !db) {
+                    throw new Error('Usuario no autenticado o Firestore no disponible');
+                }
+
+                // Obtener información del usuario
+                const userDoc = await db.collection('usuarios').doc(user.uid).get();
+                const userData = userDoc.exists ? userDoc.data() : {};
+
+                // Preparar productos con vendedor_id corregido
+                const productosConVendedor = await Promise.all(carritoItems.map(async (item) => {
+                    let vendedorId = item.vendedor_id || item.vendedorId || '';
+                    
+                    // Si no hay vendedor_id en el carrito, buscarlo en el producto de Firestore
+                    if (!vendedorId && (item.producto_id || item._docId)) {
+                        try {
+                            const productoId = item.producto_id || item._docId;
+                            const productoDoc = await db.collection('productos').doc(productoId).get();
+                            if (productoDoc.exists) {
+                                const productoData = productoDoc.data();
+                                vendedorId = productoData.vendedor_id || productoData.vendedorId || '';
+                                console.log('✅ vendedor_id obtenido del producto:', {
+                                    producto_id: productoId,
+                                    vendedor_id: vendedorId,
+                                    producto_nombre: productoData.nombre
+                                });
+                            }
+                        } catch (error) {
+                            console.error('❌ Error obteniendo vendedor_id del producto:', error);
+                        }
+                    }
+                    
+                    console.log('🛒 Item del carrito procesado:', {
+                        nombre: item.nombre,
+                        producto_id: item.producto_id || item._docId,
+                        vendedor_id: vendedorId,
+                        item_completo: item
+                    });
+                    
+                    return {
+                        producto_id: item.producto_id || item._docId,
+                        nombre: item.nombre,
+                        cantidad: Number(item.cantidad),
+                        unidad: item.unidad || 'kg',
+                        precio_unitario: Number(item.precio),
+                        precio_total: Number(item.precio) * Number(item.cantidad),
+                        imagen: item.imagen || '',
+                        vendedor_id: vendedorId
+                    };
+                }));
+
+                // Preparar datos de la compra
+                const compraData = {
+                    usuario_id: user.uid,
+                    usuario_nombre: userData.nombre || user.displayName || user.email.split('@')[0],
+                    usuario_email: user.email,
+                    productos: productosConVendedor.map(p => ({
+                        ...p,
+                        estado_pedido: 'preparando' // Estado por defecto
+                    })),
+                    subtotal: carritoItems.reduce((acc, it) => acc + (Number(it.precio) * Number(it.cantidad)), 0),
+                    envio: 4.50,
+                    impuestos: carritoItems.reduce((acc, it) => acc + (Number(it.precio) * Number(it.cantidad)), 0) * 0.1,
+                    total: totalCarritoDin,
+                    metodo_pago: metodoPago,
+                    payment_intent_id: paymentIntentId || null,
+                    estado: metodoPago === 'tarjeta' ? 'pagado' : 'pendiente',
+                    estado_pedido: 'preparando', // Estado por defecto del pedido
+                    direccion_entrega: {
+                        ciudad: direccionData.ciudad,
+                        telefono: direccionData.telefono,
+                        formatted: direccionData.formatted
+                    },
+                    fecha_compra: firebase.firestore.FieldValue.serverTimestamp(),
+                    fecha_creacion: new Date().toISOString()
+                };
+
+                // Guardar en Firestore
+                const compraRef = await db.collection('compras').add(compraData);
+                console.log('✅ Compra guardada en Firestore:', compraRef.id);
+                
+                // Actualizar stock de cada producto comprado
+                console.log('📦 Actualizando stock de productos...');
+                const stockUpdatePromises = productosConVendedor.map(async (producto) => {
+                    try {
+                        const productoRef = db.collection('productos').doc(producto.producto_id);
+                        const productoDoc = await productoRef.get();
+                        
+                        if (productoDoc.exists) {
+                            const productoData = productoDoc.data();
+                            const stockActual = productoData.stock || 0;
+                            const cantidadComprada = producto.cantidad || 0;
+                            const nuevoStock = Math.max(0, stockActual - cantidadComprada); // No permitir stock negativo
+                            
+                            await productoRef.update({
+                                stock: nuevoStock
+                            });
+                            
+                            console.log(`✅ Stock actualizado para ${producto.nombre}: ${stockActual} → ${nuevoStock} (comprados: ${cantidadComprada})`);
+                        } else {
+                            console.warn(`⚠️ Producto ${producto.producto_id} no encontrado para actualizar stock`);
+                        }
+                    } catch (error) {
+                        console.error(`❌ Error actualizando stock de ${producto.nombre}:`, error);
+                        // No fallar la compra si hay error actualizando stock
+                    }
+                });
+                
+                await Promise.all(stockUpdatePromises);
+                console.log('✅ Todos los stocks actualizados');
+                
+                // Enviar ticket de compra por correo
+                try {
+                    const fechaCompra = new Date().toLocaleString('es-MX', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                    
+                    const ticketData = {
+                        compra_id: compraRef.id,
+                        email_cliente: user.email,
+                        nombre_cliente: userData.nombre || user.displayName || 'Cliente',
+                        fecha_compra: fechaCompra,
+                        productos: productosConVendedor,
+                        subtotal: compraData.subtotal,
+                        envio: compraData.envio,
+                        impuestos: compraData.impuestos,
+                        total: compraData.total,
+                        metodo_pago: metodoPago,
+                        direccion_entrega: compraData.direccion_entrega
+                    };
+                    
+                    const response = await fetch('/comprador/enviar-ticket-compra', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(ticketData),
+                        credentials: 'same-origin'
+                    });
+                    
+                    if (response.ok) {
+                        console.log('✅ Ticket de compra enviado por correo');
+                    } else {
+                        console.warn('⚠️ No se pudo enviar el ticket por correo');
+                    }
+                } catch (emailError) {
+                    console.error('❌ Error enviando ticket por correo:', emailError);
+                    // No bloquear la compra si falla el envío del correo
+                }
+                
+                // Enviar notificación push (si está disponible)
+                try {
+                    if (window.enviarNotificacionCompra) {
+                        await window.enviarNotificacionCompra(
+                            compraRef.id,
+                            compraData.total,
+                            productosConVendedor
+                        );
+                        
+                        // También mostrar notificación local inmediata
+                        if ('Notification' in window && Notification.permission === 'granted') {
+                            const totalTexto = productosConVendedor.length === 1
+                                ? `${productosConVendedor[0].nombre} - $${compraData.total.toFixed(2)}`
+                                : `${productosConVendedor.length} productos - $${compraData.total.toFixed(2)}`;
+                            
+                            new Notification('🎉 ¡Compra Exitosa!', {
+                                body: `Tu pedido por ${totalTexto} ha sido confirmado. Revisa tu correo para más detalles.`,
+                                icon: '/static/images/icon-192.png',
+                                badge: '/static/images/icon-48.png',
+                                tag: 'compra-exitosa',
+                                requireInteraction: false
+                            });
+                        }
+                    }
+                } catch (notificationError) {
+                    console.error('❌ Error enviando notificación push:', notificationError);
+                    // No bloquear la compra si falla la notificación
+                }
+                
+                return compraRef.id;
+            } catch (error) {
+                console.error('❌ Error guardando compra en Firestore:', error);
+                throw error;
+            }
+        }
+
+        // Funciones de Google Maps removidas - ahora se usa formulario manual
+
+        document.addEventListener('DOMContentLoaded', async function() {
+            const ok = await initFirebaseCarrito();
+            if (!ok) return;
+            
+            // Formulario de dirección manual - sin Google Maps
+            
+            firebase.auth().onAuthStateChanged(function(user){
+                if (user) {
+                    cargarCarritoDin();
+                }
+            });
+            // Intento inicial
+            if (firebase.auth().currentUser) cargarCarritoDin();
+        });
+    </script>
+    <script>
+        // Función para toggle del acordeón
+        function toggleAccordion(contentId) {
+            const content = document.getElementById(contentId);
+            const icon = document.getElementById(contentId.replace('-content', '-icon'));
+            
+            if (content.style.display === 'none' || content.style.display === '') {
+                content.style.display = 'block';
+                icon.textContent = '▲';
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                content.style.display = 'none';
+                icon.textContent = '▼';
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // Manejo de formulario de pago
+        document.addEventListener('DOMContentLoaded', function() {
+            const metodoOptions = document.querySelectorAll('input[name="metodo_pago"]');
+            const tarjetaCampos = document.getElementById('tarjeta-campos');
+            const efectivoMensaje = document.getElementById('efectivo-mensaje');
+
+            metodoOptions.forEach(option => {
+                option.addEventListener('change', function() {
+                    tarjetaCampos.style.display = 'none';
+                    efectivoMensaje.style.display = 'none';
+                    
+                    // Limpiar campos requeridos
+                    document.getElementById('nombre_titular').required = false;
+
+                    if (this.value === 'tarjeta') {
+                        tarjetaCampos.style.display = 'block';
+                        document.getElementById('nombre_titular').required = true;
+                    } else if (this.value === 'efectivo') {
+                        efectivoMensaje.style.display = 'block';
+                    }
+                });
+            });
+
+            // Formatear número de tarjeta
+            const numeroTarjeta = document.getElementById('numero_tarjeta');
+            if (numeroTarjeta) {
+                numeroTarjeta.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\s/g, '').replace(/[^0-9]/gi, '');
+                    let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+                    e.target.value = formattedValue;
+                });
+            }
+
+            // Formatear fecha de vencimiento
+            const fechaVencimiento = document.getElementById('fecha_vencimiento');
+            if (fechaVencimiento) {
+                fechaVencimiento.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length >= 2) {
+                        value = value.substring(0, 2) + '/' + value.substring(2, 4);
+                    }
+                    e.target.value = value;
+                });
+            }
+
+            // Solo números para CVV
+            const cvv = document.getElementById('cvv');
+            if (cvv) {
+                cvv.addEventListener('input', function(e) {
+                    e.target.value = e.target.value.replace(/[^0-9]/g, '');
+                });
+            }
+        });
+
+        // Auto-dismiss flash messages
+        const flashMessages = document.querySelectorAll('.flash-message');
+        flashMessages.forEach(function(message) {
+            setTimeout(function() {
+                message.classList.add('slide-out');
+                
+                // Remove element after animation completes
+                setTimeout(function() {
+                    message.remove();
+                }, 300); // Match animation duration
+            }, 4000);
+            
+            // Optional: Add click to dismiss
+            message.addEventListener('click', function() {
+                message.classList.add('slide-out');
+                setTimeout(function() {
+                    message.remove();
+                }, 300);
+            });
+            
+            // Add cursor pointer to indicate clickable
+            message.style.cursor = 'pointer';
+        });
+
+        // Mostrar/ocultar campos de Stripe cuando se selecciona tarjeta
+        const metodoTarjeta = document.getElementById('metodo_tarjeta');
+        const stripeCardContainer = document.getElementById('stripe-card-container');
+        
+        if (metodoTarjeta && stripeCardContainer) {
+            metodoTarjeta.addEventListener('change', function() {
+                if (this.checked) {
+                    stripeCardContainer.style.display = 'block';
+                } else {
+                    stripeCardContainer.style.display = 'none';
+                }
+            });
+        }
+    </script>
+
+    <!-- Scripts de Stripe -->
+    <script src="https://js.stripe.com/v3/"></script>
+    <script src="{{ url_for('static', filename='js/stripe-professional.js') }}"></script>
+
+<script>
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/static/firebase-messaging-sw.js')
+        .then(() => console.log('✅ Service Worker registrado'))
+        .catch(err => console.error('❌ Error registrando SW:', err));
+}
+</script>
+
+
+
+</body>
+</html>
+
+

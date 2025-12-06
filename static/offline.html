@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgroMarket - Sin conexión</title>
+  <link rel="stylesheet" href="/static/css/estilos_comprador.css">
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 100vh;
+      background: #f3f7f0;
+      font-family: "Poppins", sans-serif;
+      color: #333;
+      padding: 20px;
+    }
+    img {
+      width: 120px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: 1.8em;
+      color: #2b7a0b;
+    }
+    p {
+      font-size: 1.1em;
+      margin: 15px 0;
+    }
+    button {
+      background-color: #2b7a0b;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-size: 1em;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background-color: #256308;
+    }
+  </style>
+</head>
+<body>
+  <img src="/static/images/logo.png" alt="Logo AgroMarket">
+  <h1>¡Estás sin conexión!</h1>
+  <p>No tienes acceso a Internet en este momento. Algunas funciones pueden no estar disponibles.</p>
+  <button onclick="window.location.reload()">Reintentar</button>
+</body>
+</html>

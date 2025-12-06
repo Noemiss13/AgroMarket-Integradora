@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Productos - AgroMarket</title>
+
+  <!-- PWA: Manifest y theme color -->
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+  <meta name="theme-color" content="#2e8b57">
+
+  <!-- Iconos -->
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='images/icons/icons-192.png') }}">
+  <link rel="apple-touch-icon" sizes="512x512" href="{{ url_for('static', filename='images/icons/icons-512.png') }}">
+
+  <!-- Fuentes -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Iconos -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos_vendedor.css') }}">
+</head>
+
+<body>
+<nav>
+    <div class="nav-left">
+        <div class="logo"><h2>AgroMarket</h2></div>
+        <div class="saludo-usuario">Hola, <strong>{{ nombre }}</strong></div>
+    </div>
+    <div class="menu">
+        <a href="{{ url_for('vendedor.panel_vendedor') }}">Home</a>
+        <a href="{{ url_for('vendedor.agregar_producto') }}">Agregar Productos</a>
+        <a href="{{ url_for('vendedor.productos') }}" class="activo">Mis Productos</a>
+        <a href="{{ url_for('vendedor.ventas') }}">Ventas</a>
+        <a href="{{ url_for('auth.perfil') }}">Mi Perfil</a>
+        <a href="{{ url_for('auth.logout') }}">Cerrar Sesión</a>
+    </div>
+</nav>
+
+<main class="productos-main">
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-messages">
+          {% for category, message in messages %}
+            <div class="flash-message {{ category }}">
+              {% if category == 'success' %}
+                <i class="fas fa-check-circle"></i>
+              {% elif category == 'danger' %}
+                <i class="fas fa-exclamation-circle"></i>
+              {% elif category == 'warning' %}
+                <i class="fas fa-exclamation-triangle"></i>
+              {% elif category == 'info' %}
+                <i class="fas fa-info-circle"></i>
+              {% endif %}
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Header Section -->
+    <div class="productos-header">
+        <div class="header-content">
+            <h1>Mis productos</h1>
+            <p class="header-subtitle">Administre su inventario: edite, pause o elimine productos.</p>
+        </div>
+        
+        <!-- Control Bar -->
+        <div class="control-bar">
+            <div class="search-section">
+                <input type="text" placeholder="Buscar por nombre..." class="search-input">
+            </div>
+            <div class="filter-section">
+                <button class="filter-btn">Categoría</button>
+                <button class="filter-btn">Estado</button>
+            </div>
+            <a href="{{ url_for('vendedor.agregar_producto') }}" class="add-btn">
+                Agregar
+            </a>
+        </div>
+    </div>
+
+    <!-- Product Table Card -->
+    <div class="productos-table-card">
+        {% if productos %}
+            <div class="table-container">
+                <table class="productos-table">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th>Precio</th>
+                            <th>Stock</th>
+                            <th>Unidad</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in productos %}
+                        <tr class="product-row">
+                            <td class="product-cell">
+                                <div class="product-info">
+                                    <div class="product-image">
+                                        {% if p.imagen %}
+                                            <img src="{{ url_for('static', filename='uploads/' ~ p.imagen) }}" alt="{{ p.nombre }}">
+                                        {% else %}
+                                            <img src="{{ url_for('static', filename='images/no-image.png') }}" alt="Sin imagen">
+                                        {% endif %}
+                                    </div>
+                                    <div class="product-details">
+                                        <div class="product-name">
+                                            <a href="{{ url_for('comprador.ver_detalle_producto', id=p.id) }}">{{ p.nombre }}</a>
+                                        </div>
+                                        <div class="product-description">{{ p.descripcion or 'Sin descripción' }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="category-cell">{{ p.categoria }}</td>
+                            <td class="price-cell">$ {{ "%.2f"|format(p.precio) }}</td>
+                            <td class="stock-cell">{{ p.stock }}</td>
+                            <td class="unit-cell">{{ p.unidad }}</td>
+                            <td class="status-cell">
+                                <span class="status-badge status-active">Activo</span>
+                            </td>
+                            <td class="actions-cell">
+                                <div class="action-buttons">
+                                    <a href="{{ url_for('vendedor.editar_producto', id=p.id) }}" class="action-btn edit-btn">
+                                        Editar
+                                    </a>
+                                    <button class="action-btn pause-btn">
+                                        Pausar
+                                    </button>
+                                    <form action="{{ url_for('vendedor.eliminar_producto', id=p.id) }}" method="POST" style="display:inline;">
+                                        <button type="submit" class="action-btn delete-btn" onclick="return confirm('¿Seguro que quieres eliminar este producto?');">
+                                            Eliminar
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-box-open"></i>
+                <h3>No tienes productos publicados aún</h3>
+                <p>Comienza agregando tu primer producto al inventario.</p>
+                <a href="{{ url_for('vendedor.agregar_producto') }}" class="add-first-btn">
+                    Agregar Primer Producto
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Pagination -->
+    {% if productos %}
+    <div class="pagination-section">
+        <div class="pagination-info">
+            <span>Mostrando 1-{{ productos|length }} de {{ productos|length }} productos</span>
+        </div>
+        <div class="pagination-controls">
+            <button class="pagination-btn" disabled>Anterior</button>
+            <button class="pagination-btn">Siguiente</button>
+        </div>
+    </div>
+    {% endif %}
+</main>
+
+<script>
+// Auto-dismiss flash messages
+document.addEventListener('DOMContentLoaded', function() {
+    const flashMessages = document.querySelectorAll('.flash-message');
+    
+    flashMessages.forEach(function(message) {
+        // Auto-dismiss after 4 seconds
+        setTimeout(function() {
+            message.classList.add('slide-out');
+            
+            // Remove element after animation completes
+            setTimeout(function() {
+                message.remove();
+            }, 300); // Match animation duration
+        }, 4000);
+        
+        // Optional: Add click to dismiss
+        message.addEventListener('click', function() {
+            message.classList.add('slide-out');
+            setTimeout(function() {
+                message.remove();
+            }, 300);
+        });
+        
+        // Add cursor pointer to indicate clickable
+        message.style.cursor = 'pointer';
+    });
+});
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("{{ url_for('static', filename='js/service-worker.js') }}")
+    .then((reg) => console.log("✅ Service Worker registrado:", reg))
+    .catch((err) => console.error("❌ Error al registrar el SW:", err));
+  }
+
+</script>
+
+
+</body>
+</html>

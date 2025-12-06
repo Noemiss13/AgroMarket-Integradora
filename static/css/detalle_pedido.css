@@ -1,0 +1,972 @@
+/* ===== Estilos para la página de detalle de pedido ===== */
+
+.detalle-pedido-container {
+    max-width: 1000px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+}
+
+.detalle-pedido-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.btn-volver {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: #2e8b57;
+    color: white;
+    border-radius: 50%;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+}
+
+.btn-volver:hover {
+    background: #228B22;
+    transform: translateX(-3px);
+}
+
+.detalle-pedido-header h1 {
+    margin: 0;
+    color: #2c3e50;
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.detalle-pedido-header h2 {
+    margin: 0.25rem 0 0 0;
+    color: #2c3e50;
+    font-size: 1.3rem;
+    font-weight: 500;
+}
+
+.loading-detalle, .error-detalle {
+    text-align: center;
+    padding: 3rem;
+    color: #666;
+}
+
+.loading-detalle i {
+    font-size: 3rem;
+    color: #2e8b57;
+    margin-bottom: 1rem;
+}
+
+.error-detalle i {
+    font-size: 3rem;
+    color: #e74c3c;
+    margin-bottom: 1rem;
+}
+
+.btn-volver-lista {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 0.75rem 1.5rem;
+    background: linear-gradient(135deg, #2e8b57 0%, #228B22 100%);
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-volver-lista:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    color: white;
+}
+
+.contenido-pedido {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.card-detalle {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    margin-bottom: 1.5rem;
+}
+
+.card-titulo {
+    color: #2c3e50;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 0 0 1.75rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+}
+
+.card-titulo i {
+    color: #2e8b57;
+}
+
+.info-pedido-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.info-pedido-item:last-child {
+    border-bottom: none;
+}
+
+.info-pedido-item label {
+    color: #666;
+    font-size: 0.95rem;
+}
+
+.info-pedido-value {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.pedido-numero-text {
+    color: #2c3e50;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.btn-copiar {
+    background: #2e8b57;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-copiar:hover {
+    background: #228B22;
+    transform: scale(1.05);
+}
+
+.info-pedido-value-text {
+    color: #2c3e50;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.pago-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem 0;
+    margin-bottom: 1.25rem;
+}
+
+.pago-method {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.pago-method label {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.pago-method-value {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #2c3e50;
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.pago-method-value i {
+    color: #2e8b57;
+    font-size: 1.2rem;
+}
+
+.pago-amount {
+    text-align: right;
+}
+
+.pago-total-text {
+    color: #2c3e50;
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+
+.link-ver-detalles {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #2e8b57;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: color 0.2s ease;
+    margin-top: 1rem;
+    padding-top: 1rem;
+}
+
+.link-ver-detalles:hover {
+    color: #228B22;
+}
+
+.card-estado-entrega {
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    margin-bottom: 1.5rem;
+}
+
+.estado-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.estado-mensaje {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #2c3e50;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.estado-mensaje i {
+    color: #28a745;
+    font-size: 1.3rem;
+}
+
+.btn-generar-factura {
+    padding: 0.75rem 1.5rem;
+    background: linear-gradient(135deg, #2e8b57 0%, #228B22 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(46, 139, 87, 0.3);
+}
+
+.btn-generar-factura:hover {
+    background: linear-gradient(135deg, #228B22 0%, #1d7a1d 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(46, 139, 87, 0.4);
+}
+
+.estado-progreso {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(40, 167, 69, 0.3);
+}
+
+.progreso-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+    position: relative;
+}
+
+.progreso-item i {
+    font-size: 1.5rem;
+    color: #ccc;
+    transition: all 0.3s ease;
+}
+
+.progreso-item.completado i {
+    color: #28a745;
+}
+
+.progreso-item span {
+    font-size: 0.85rem;
+    color: #666;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.progreso-item.completado span {
+    color: #155724;
+    font-weight: 600;
+}
+
+.progreso-linea {
+    flex: 1;
+    height: 3px;
+    background: #ddd;
+    margin: 0 0.5rem;
+    position: relative;
+    transition: background 0.3s ease;
+    border-radius: 2px;
+}
+
+/* Línea se vuelve verde cuando el elemento anterior está completado */
+.progreso-item.completado + .progreso-linea {
+    background: #28a745;
+}
+
+/* Si hay dos elementos completados consecutivos, la línea entre ellos también es verde */
+.progreso-item.completado ~ .progreso-linea + .progreso-item.completado ~ .progreso-linea {
+    background: #28a745;
+}
+
+.badge-estado-final {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #28a745;
+    border: 3px solid #d4edda;
+    box-shadow: 0 2px 4px rgba(40, 167, 69, 0.3);
+}
+
+.envio-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 1rem;
+}
+
+.envio-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.envio-info-item.envio-direccion {
+    grid-column: 1 / -1;
+}
+
+.envio-info-item label {
+    color: #666;
+    font-size: 0.9rem;
+    margin-bottom: 0.25rem;
+}
+
+.envio-value {
+    color: #2c3e50;
+    font-weight: 700;
+    font-size: 1rem;
+    word-break: break-word;
+}
+
+.productos-lista-detalle {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-top: 1rem;
+}
+
+.producto-item-detalle-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.producto-item-detalle {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.producto-item-detalle:hover {
+    background: #e9ecef;
+    border-color: #2e8b57;
+}
+
+.producto-item-detalle img {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 2px solid #e9ecef;
+    flex-shrink: 0;
+}
+
+.producto-item-info-detalle {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.producto-nombre-detalle {
+    color: #2c3e50;
+    font-weight: 600;
+    font-size: 1rem;
+    margin: 0;
+}
+
+.producto-vendedor-detalle {
+    color: #2e8b57;
+    font-size: 0.9rem;
+}
+
+.producto-precio-detalle {
+    color: #2c3e50;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+@media (max-width: 768px) {
+    .detalle-pedido-container {
+        margin: 1rem auto;
+        padding: 0 1rem;
+    }
+
+    .estado-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .btn-generar-factura {
+        width: 100%;
+    }
+
+    .envio-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .envio-info-item.envio-direccion {
+        grid-column: 1;
+    }
+
+    .estado-progreso {
+        flex-wrap: wrap;
+        gap: 0.25rem;
+    }
+
+    .progreso-item {
+        min-width: 80px;
+    }
+
+    .progreso-linea {
+        display: none;
+    }
+}
+
+/* ===== Estilos para Botón de Devolución ===== */
+.btn-solicitar-devolucion-detalle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background: #ff9800;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.95rem;
+    width: 100%;
+    justify-content: center;
+}
+
+.btn-solicitar-devolucion-detalle:hover {
+    background: #f57c00;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(255, 152, 0, 0.3);
+}
+
+/* Estilos del modal de devolución */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+    padding: 1rem;
+}
+
+.modal-devolucion-content {
+    background: white;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    animation: slideInDevolucion 0.3s ease;
+}
+
+@keyframes slideInDevolucion {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-devolucion-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 2px solid #e9ecef;
+    background: linear-gradient(135deg, #2e8b57 0%, #228B22 100%);
+    color: white;
+    border-radius: 12px 12px 0 0;
+}
+
+.modal-devolucion-header h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.modal-devolucion-header .btn-cerrar-modal {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.modal-devolucion-header .btn-cerrar-modal:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: rotate(90deg);
+}
+
+.modal-devolucion-content form {
+    padding: 2rem;
+}
+
+.modal-devolucion-content .form-group {
+    margin-bottom: 1.5rem;
+}
+
+.modal-devolucion-content .form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: #333;
+    font-size: 0.95rem;
+}
+
+.modal-devolucion-content .form-control {
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+    box-sizing: border-box;
+}
+
+.modal-devolucion-content .form-control:focus {
+    outline: none;
+    border-color: #2e8b57;
+    box-shadow: 0 0 0 3px rgba(46, 139, 87, 0.1);
+}
+
+.monto-total-display {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 8px;
+    text-align: center;
+    border: 2px solid #e9ecef;
+}
+
+.monto-total-display span {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #2e8b57;
+}
+
+.form-text {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: #666;
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid #e9ecef;
+}
+
+.modal-devolucion-content .btn-cancelar {
+    padding: 0.75rem 1.5rem;
+    background: #6c757d;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.modal-devolucion-content .btn-cancelar:hover {
+    background: #5a6268;
+}
+
+.modal-devolucion-content .btn-procesar-devolucion {
+    padding: 0.75rem 1.5rem;
+    background: #2e8b57;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.modal-devolucion-content .btn-procesar-devolucion:hover:not(:disabled) {
+    background: #228B22;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(46, 139, 87, 0.3);
+}
+
+.modal-devolucion-content .btn-procesar-devolucion:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.modal-devolucion-content .alert {
+    padding: 1rem;
+    border-radius: 8px;
+    margin-top: 1rem;
+}
+
+.modal-devolucion-content .alert-error {
+    background: #fee;
+    color: #c33;
+    border: 1px solid #fcc;
+}
+
+.modal-devolucion-content .alert-success {
+    background: #efe;
+    color: #3c3;
+    border: 1px solid #cfc;
+}
+
+.modal-devolucion-content .alert-success i {
+    margin-right: 0.5rem;
+}
+
+@media (max-width: 768px) {
+    .modal-devolucion-content {
+        margin: 1rem;
+        max-width: calc(100% - 2rem);
+    }
+    
+    .modal-devolucion-content form {
+        padding: 1.5rem;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .modal-devolucion-content .btn-cancelar,
+    .modal-devolucion-content .btn-procesar-devolucion {
+        width: 100%;
+    }
+    
+    .btn-solicitar-devolucion-detalle {
+        width: 100%;
+    }
+}
+
+/* ===== Estilos para Detalles de Tarjeta ===== */
+.detalle-tarjeta-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.detalle-tarjeta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.detalle-tarjeta-item label {
+    font-weight: 600;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.tarjeta-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+}
+
+.tarjeta-brand {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    background: linear-gradient(135deg, #2e8b57 0%, #228B22 100%);
+    color: white;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.tarjeta-number {
+    font-family: 'Courier New', monospace;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #333;
+    letter-spacing: 2px;
+}
+
+.transaction-id {
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    color: #666;
+    background: #f8f9fa;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    border: 1px solid #e9ecef;
+}
+
+#tarjeta-exp {
+    font-size: 1rem;
+    color: #333;
+    font-weight: 500;
+}
+
+/* ===== Estilos para Botón de Comentar Vendedor ===== */
+.btn-comentar-vendedor {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    background: linear-gradient(135deg, #2e8b57 0%, #228B22 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    align-self: flex-end;
+    margin-left: auto;
+    max-width: fit-content;
+}
+
+.btn-comentar-vendedor:hover {
+    background: linear-gradient(135deg, #228B22 0%, #1e7e1e 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(46, 139, 87, 0.3);
+}
+
+.btn-comentar-vendedor i {
+    font-size: 1rem;
+}
+
+/* ===== Estilos para Modal de Comentarios de Vendedor ===== */
+.modal-comentar-vendedor-content {
+    background: white;
+    border-radius: 16px;
+    max-width: 550px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    animation: slideDown 0.3s ease;
+}
+
+.modal-comentar-vendedor-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.modal-comentar-vendedor-header h3 {
+    margin: 0;
+    color: #2c3e50;
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.modal-comentar-vendedor-header h3 i {
+    color: #ffc107;
+}
+
+.btn-cerrar-modal {
+    background: transparent;
+    border: none;
+    color: #666;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0.25rem;
+    transition: all 0.2s ease;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-cerrar-modal:hover {
+    background: #f8f9fa;
+    color: #333;
+}
+
+.modal-comentar-vendedor-body {
+    padding: 1.5rem;
+}
+
+.vendedor-info-modal {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    border-left: 4px solid #2e8b57;
+}
+
+.vendedor-info-modal p {
+    margin: 0.5rem 0;
+    color: #333;
+    font-size: 0.95rem;
+}
+
+.vendedor-info-modal p:first-child {
+    margin-top: 0;
+}
+
+.vendedor-info-modal p:last-child {
+    margin-bottom: 0;
+}
+
+.rating-input-vendedor {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.rating-input-vendedor i {
+    font-size: 2rem;
+    color: #ddd;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.rating-input-vendedor i:hover {
+    transform: scale(1.1);
+}
+
+.rating-input-vendedor i.active {
+    color: #ffc107;
+}
+
+.rating-text {
+    display: block;
+    margin-top: 0.5rem;
+    color: #666;
+    font-size: 0.9rem;
+    font-style: italic;
+}
+
+.modal-comentar-vendedor-body textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    resize: vertical;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+
+.modal-comentar-vendedor-body textarea:focus {
+    outline: none;
+    border-color: #2e8b57;
+    box-shadow: 0 0 0 3px rgba(46, 139, 87, 0.1);
+}
+
+@media (max-width: 768px) {
+    .modal-comentar-vendedor-content {
+        width: 95%;
+        max-height: 95vh;
+    }
+    
+    .modal-comentar-vendedor-header {
+        padding: 1rem;
+    }
+    
+    .modal-comentar-vendedor-header h3 {
+        font-size: 1.25rem;
+    }
+    
+    .modal-comentar-vendedor-body {
+        padding: 1rem;
+    }
+    
+    .rating-input-vendedor i {
+        font-size: 1.75rem;
+    }
+    
+    .btn-comentar-vendedor {
+        width: 100%;
+        align-self: stretch;
+    }
+}
+

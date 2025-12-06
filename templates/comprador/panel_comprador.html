@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroMarket - Panel Principal</title>
+
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#2e8b57">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/icons/favicon.ico') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='images/icons/icon-192.png') }}">
+    <link rel="apple-touch-icon" sizes="512x512" href="{{ url_for('static', filename='images/icons/icon-512.png') }}">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos_comprador.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/breadcrumbs.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/navigation-header.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+
+</head>
+<body>
+    <!-- ===== Menú superior ===== -->
+    <nav>
+        <div class="nav-left">
+            <div class="logo"><h2>AgroMarket</h2></div>
+            <div class="saludo-usuario">Hola, <strong>{{ nombre }}</strong></div>
+        </div>
+        <div class="menu">
+            <a href="/comprador/panel" class="activo" id="nav-inicio-comprador">Inicio</a>
+            <a href="/comprador/productos" id="nav-productos-comprador">Productos</a>
+            <a href="/comprador/carrito" id="nav-carrito-comprador">Carrito</a>
+            <a href="/auth/perfil">Mi Perfil</a>
+            <a href="/auth/logout">Cerrar Sesión</a>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <!-- Navigation Header -->
+        <div class="navigation-header">
+            <div></div>
+            <div class="breadcrumbs">
+                <a href="/comprador/panel">Inicio</a>
+            </div>
+        </div>
+        <!-- ===== Sección Explora Categorías ===== -->
+        <section class="categorias-section">
+            {% set titulo = 'Explora categorías' %}
+            {% set subtitulo = 'Elige una categoría para descubrir productos frescos de productores locales.' %}
+            {% set controles = '<input type="text" placeholder="Buscar productos..." class="search-input"><button class="sort-btn">Ordenar por</button>' %}
+            {% include 'components/section_header.html' %}
+            
+            <div class="categorias-grid" id="categoriasGrid">
+                <!-- Loading state para categorías -->
+                <div class="loading-categorias" id="loadingCategorias">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Cargando categorías...</p>
+                    </div>
+                
+                <!-- Las categorías se cargarán dinámicamente desde Firestore -->
+            </div>
+        </section>
+
+        <!-- ===== Sección de Comunicación ===== -->
+
+        <!-- ===== Sección Recomendaciones ===== -->
+        <section class="productos-populares-section">
+            {% set titulo = 'Recomendaciones' %}
+            {% set subtitulo = 'Productos destacados seleccionados especialmente para ti.' %}
+            {% set controles = '<button class="filter-btn">Filtrar</button><button class="sort-btn">Ordenar</button>' %}
+            {% include 'components/section_header.html' %}
+            
+            <!-- Filtros (inicialmente ocultos) -->
+            <div class="filters-container" style="display: none;">
+                <div class="filter-buttons">
+                    <button class="filter-btn active">Todos</button>
+                    <button class="filter-btn">Frutas</button>
+                    <button class="filter-btn">Verduras</button>
+                    <button class="filter-btn">Cereales</button>
+                    <button class="filter-btn">Legumbres</button>
+                </div>
+            </div>
+            
+            <!-- Loading state -->
+            <div class="loading-products" id="loadingProducts">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Cargando productos...</p>
+            </div>
+            
+            <!-- Products grid dinámico -->
+            <div class="productos-populares-grid" id="productosGrid" style="display: none;">
+                <!-- Los productos se cargarán dinámicamente desde Firestore -->
+            </div>
+            
+            <!-- Empty state -->
+            <div class="empty-products" id="emptyProducts" style="display: none;">
+                <i class="fas fa-box-open"></i>
+                <h3>No hay productos disponibles</h3>
+                <p>No se encontraron productos en este momento. Intenta más tarde.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===== Scripts de Firebase ===== -->
+    <script src="{{ url_for('static', filename='js/firebase-config.js') }}"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    
+    <script src="{{ url_for('static', filename='js/panel-comprador.js') }}"></script>
+
+    <!-- PWA Service Worker -->
+    <script>
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/service-worker.js")
+  .then(reg => console.log("✅ Service Worker registrado:", reg))
+  .catch(err => console.error("❌ Error al registrar SW:", err));
+
+      }
+    </script>
+
+    <script>
+    // Detecta cuando se queda sin internet
+    window.addEventListener("offline", () => {
+        alert("⚠️ Estás sin conexión. Algunas funciones no estarán disponibles.");
+    });
+
+    // Detecta cuando vuelve la conexión
+    window.addEventListener("online", () => {
+        alert("🔄 Conexión restaurada.");
+    });
+</script>
+
+</body>
+</html>
